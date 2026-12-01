@@ -8,10 +8,12 @@
 |---|---|---|
 | servoCenterUs | | |
 | servoUsPerDeg | | |
-| W_SIGN / TILT_SIGN | | |
+| DOT 장착 방향 (사진 파일명) | | |
+| DOT 시상면 축·부호 (`--axis`, `--sign`) | | |
+| DOT 주소 (여러 개일 때) | | |
 | 서보 지연 (영상, ms) | | |
-| 진동 주파수 f_vib (Hz) / PWM v | | |
-| 접힌 주파수 (Hz) | | |
+| 진동 PWM v / DOT 출력에 남은 성분 (Hz) | | |
+| BLE 추가 지연 중앙값 / 95 % (ms) | | |
 | 칼만 R (E1 정지 분산) | | |
 | 스토퍼 위치 (슬롯 눈금 mm) | | |
 

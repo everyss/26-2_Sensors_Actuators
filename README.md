@@ -2,23 +2,25 @@
 
 **주제**: IMU 신호에 고정지연 필터를 적용한 저지연 보행 이벤트 검출 (실시간 · 고정지연 · 사후 필터의 정확도–지연 비교)
 
-## 최종 프로젝트 (1주 실행)
+## 최종 프로젝트 (1주 실행, 센서: Movella DOT)
 
 | 경로 | 내용 |
 |---|---|
 | [`docs/03_final_week_plan.md`](docs/03_final_week_plan.md) | **1주 실행 계획**: D1–D7 시간표, 실험 E1–E5 설계, 지표 정의, 발표 구성, 라이브 데모 시나리오, 위험 관리 |
 | [`docs/lab_notebook.md`](docs/lab_notebook.md) | 실험 노트 양식 (보정값, 실험 기록) |
 | [`hardware/`](hardware/README.md) | 정강이 모사 벤치 리그 + 바늘 표시기: OpenSCAD 원본, STL, BOM, 조립, 배선, 보정 |
-| [`firmware/rig_arduino/`](firmware/rig_arduino/rig_arduino.ino) | Arduino Uno: 서보 보행 패턴, 진동모터, HS/TO/SYNC 참값 펄스, 동기 LED |
-| [`firmware/sensor_stm32/`](firmware/sensor_stm32/sensor_stm32.ino) | STM32 Nucleo-F446RE: MPU-6050(AAF 켬/끔), 실시간 필터 4종, 이벤트 타임스탬프, 바늘 서보 |
-| [`tools/`](tools/) | `log_serial.py` 기록 · `live_view.py` 실시간 화면 · `analyze.py` 분석 · `video_events.py` 영상 참값 · `bench_sim.py` 가상 데이터 · `filters.py` 기준 구현 |
+| [`firmware/rig_arduino/`](firmware/rig_arduino/rig_arduino.ino) | Arduino Uno: 서보 보행 패턴, 충격, 진동모터, 이벤트 시각(E/T 줄), 동기 LED·서보 꿈틀, 바늘 서보 2개 |
+| [`firmware/legacy_stm32_mpu6050/`](firmware/legacy_stm32_mpu6050/README.md) | (사용 안 함) 예전 STM32 + MPU-6050 센서 노드 |
+| [`tools/`](tools/) | `dot_tools.py` DOT 기록·정리·앱 CSV 가져오기 · `live_view.py --dot` 실시간 화면·바늘 · `analyze.py` 분석 · `video_events.py` 영상 참값 · `bench_sim.py` 가상 데이터 · `filters.py` 기준 구현(배치 + 실시간) |
 | [`results/sim/`](results/sim/README.md) | 가상 데이터로 돌려 본 리허설 출력 (실제 결과 아님) |
 
 ```bash
-pip install numpy scipy matplotlib pyserial pyqtgraph PyQt5 opencv-python
+pip install numpy scipy matplotlib pyserial pyqtgraph PyQt5 opencv-python   # + Movella DOT PC SDK (Movella 배포)
 cd tools
-python live_view.py --port COM5 --rig-port COM6       # 장비 연결 시
-python bench_sim.py --exp gait --impact 1 --out ../data/sim/E3.csv && python live_view.py --replay ../data/sim/E3.csv   # 장비 없이
+python dot_tools.py scan                                                     # DOT 연결 확인
+python dot_tools.py stream --sec 60 --rig-port COM6 --rig-cmd P3 --sync --out ../data/E3_C2_r1.csv
+python live_view.py --dot --rig-port COM6 --axis x --sign -1                 # 데모
+python bench_sim.py dot --raw-out ../data/sim/d.raw.csv && python dot_tools.py prepare ../data/sim/d.raw.csv --out ../data/sim/d.csv && python live_view.py --replay ../data/sim/d.csv   # 장비 없이
 ```
 
 ## 중간발표

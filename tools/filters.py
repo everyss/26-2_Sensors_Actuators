@@ -220,3 +220,105 @@ def noise_metrics(x, fs):
     w = max(1, int(0.1 * fs))
     rms = np.sqrt(np.convolve(x ** 2, np.ones(w) / w, mode="valid"))
     return dict(std=float(np.std(x)), p2p=float(np.ptp(x)), rms100ms=float(np.mean(rms)))
+
+
+# ----------------------------------------------------------------------------
+# 7. 샘플 단위(실시간) 필터 — live_view가 DOT 스트림에 실시간으로 적용
+#    (위 배열 함수의 인과 버전과 같은 식. test: python filters.py)
+# ----------------------------------------------------------------------------
+class StreamBiquad:
+    """2차 Butterworth LPF (쌍선형 + 사전왜곡), DF2T, 정상상태 초기화."""
+
+    def __init__(self, fc, fs):
+        K = np.tan(np.pi * fc / fs); Q = 1 / np.sqrt(2); n = 1 / (1 + K / Q + K * K)
+        self.b0 = K * K * n; self.b1 = 2 * self.b0; self.b2 = self.b0
+        self.a1 = 2 * (K * K - 1) * n; self.a2 = (1 - K / Q + K * K) * n
+        self.z1 = self.z2 = None
+
+    def step(self, x):
+        if self.z1 is None:
+            self.z1 = x * (1 - self.b0); self.z2 = x * (self.b2 - self.a2)
+        y = self.b0 * x + self.z1
+        self.z1 = self.b1 * x - self.a1 * y + self.z2
+        self.z2 = self.b2 * x - self.a2 * y
+        return y
+
+
+class StreamOneEuro:
+    def __init__(self, fs, min_cut=8.0, beta=0.01, d_cut=10.0):
+        self.fs, self.mc, self.beta, self.dc = fs, min_cut, beta, d_cut
+        self.xp = self.xh = None; self.dxh = 0.0
+
+    def _a(self, fc):
+        return 1.0 / (1.0 + self.fs / (2 * np.pi * fc))
+
+    def step(self, x):
+        if self.xh is None:
+            self.xp = self.xh = x
+        self.dxh += self._a(self.dc) * ((x - self.xp) * self.fs - self.dxh)
+        self.xh += self._a(self.mc + self.beta * abs(self.dxh)) * (x - self.xh)
+        self.xp = x
+        return self.xh
+
+
+class StreamKalman:
+    """등속 모델 칼만 필터 (kalman_family의 lag 0과 같은 결과)."""
+
+    def __init__(self, fs, q, r=1.0):
+        T = 1.0 / fs
+        self.F = np.array([[1, T], [0, 1]]); self.Q = q * np.array([[T**3 / 3, T**2 / 2], [T**2 / 2, T]])
+        self.r = r; self.x = None; self.P = None
+
+    def step(self, z):
+        if self.x is None:
+            self.x = np.array([z, 0.0]); self.P = np.diag([self.r, 1e4])
+        else:
+            self.x = self.F @ self.x; self.P = self.F @ self.P @ self.F.T + self.Q
+        K = self.P[:, 0] / (self.P[0, 0] + self.r)
+        self.x = self.x + K * (z - self.x[0]); self.P = self.P - np.outer(K, self.P[0, :])
+        return float(self.x[0])
+
+
+class StreamFIR:
+    """선형위상 FIR, 길이 2d+1, 지연 d 샘플 (fir_fixed_lag와 같은 결과)."""
+
+    def __init__(self, fc, fs, d):
+        self.h = signal.firwin(2 * d + 1, fc, fs=fs); self.buf = None
+
+    def step(self, x):
+        if self.buf is None:
+            self.buf = collections.deque([x] * len(self.h), maxlen=len(self.h))
+        self.buf.append(x)
+        return float(np.dot(self.h[::-1], np.array(self.buf)))
+
+
+class StreamBank:
+    """live_view용 묶음: 각속도 w에 BW/1€/KF/FIR, 기울기에 바늘용 필터 5종."""
+    NEEDLE = ["Butterworth fc", "Butterworth 3Hz", "1-Euro", "Kalman", "FIR fixed-lag"]
+
+    def __init__(self, fs, fc=10.0, d=None, kf_q=None, kf_r=1.0):
+        d = d or max(1, round(0.05 * fs))                    # 기본 50 ms
+        kf_q = kf_q or kalman_q_for_cutoff(fc, fs, kf_r, "rts")
+        mk = lambda: [StreamBiquad(fc, fs), StreamOneEuro(fs), StreamKalman(fs, kf_q, kf_r), StreamFIR(fc, fs, d)]
+        self.w = mk(); self.t = mk(); self.t3 = StreamBiquad(3.0, fs)
+        self.fs, self.fc, self.d = fs, fc, d
+
+    def step(self, w, tilt):
+        yw = [f.step(w) for f in self.w]
+        yt = [f.step(tilt) for f in self.t]
+        t3 = self.t3.step(tilt)
+        needle = [yt[0], t3, yt[1], yt[2], yt[3]]
+        return yw, needle
+
+
+import collections  # noqa: E402  (StreamFIR에서 사용)
+
+if __name__ == "__main__":
+    rng = np.random.default_rng(0); fs = 60.0
+    x = 200 * np.sin(2 * np.pi * 1 * np.arange(1200) / fs) + 5 * rng.standard_normal(1200)
+    q = kalman_q_for_cutoff(10, fs, 1.0, "rts")
+    ref = [butter_causal(x, 10, fs), one_euro(x, fs), kalman_family(x, fs, q, 1.0, (0,))[0], fir_fixed_lag(x, 10, fs, 3)]
+    st = [StreamBiquad(10, fs), StreamOneEuro(fs), StreamKalman(fs, q), StreamFIR(10, fs, 3)]
+    for name, r, s in zip(["BW", "1E", "KF", "FIR"], ref, st):
+        y = np.array([s.step(v) for v in x])
+        print(f"{name}: max|stream - batch| = {np.max(np.abs(y - r)):.2e}")

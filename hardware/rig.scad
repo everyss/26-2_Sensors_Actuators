@@ -1,5 +1,6 @@
 // =====================================================================
 //  정강이 모사 벤치 리그 (Shank Swing Rig) + 필터 비교 바늘 표시기
+//  - 센서: Movella DOT (암 앞면 포켓 + 벨크로 스트랩)
 //  - 서보 1개가 정강이 모사 암을 보행 패턴으로 흔든다
 //  - 암 끝이 스토퍼에 부딪혀 HS(뒤꿈치 닿기) 충격을 만든다
 //  - 암 뒷면의 코인 진동모터로 고주파 진동(앨리어싱 실험)을 준다
@@ -35,7 +36,7 @@ IMU_R = 70;       // 축 → IMU 포켓 중심
 VIB_R = 105;      // 축 → 진동모터 포켓 중심
 ARM_T = 6;        // 암 두께
 ARM_W = 16;       // 암 폭
-IMU_PAD_W = 30;   // IMU 부분 암 폭
+IMU_PAD_W = 46;   // 센서 부분 암 폭
 ARM_Y = 26;       // ★ 타워 앞면 → 암 중심면 (서보 윗면 + 혼 높이에 맞춰 조정)
 
 T_W = 190;        // 타워 폭
@@ -49,8 +50,9 @@ BASE_Y0 = -T_TH - FOOT_BACK - 6;      // 베이스 뒤 끝
 BASE_Y1 = ARM_Y + 46;                  // 베이스 앞 끝
 SLOT_X0 = 22; SLOT_X1 = 98;            // 스토퍼 슬롯 범위 (|x|)
 
-// GY-521 (MPU-6050 보드)
-GY_L = 21.6; GY_W = 16.6; GY_DEPTH = 1.4;   // ★ 보드 크기 + 여유
+// Movella DOT (공칭 36.3 × 30.35 × 10.8 mm) — 긴 변을 암 길이 방향으로
+DOT_L = 36.9; DOT_W = 30.9; DOT_DEPTH = 2.0;  // ★ 실측 + 여유 0.5 mm
+STRAP_W = 22;                                 // 벨크로 스트랩 폭 (20 mm 스트랩용)
 // 코인 진동모터
 VM_D = 10.6; VM_DEPTH = 3.2;                 // ★
 // 서보 혼 (원형 혼 자리, 0이면 생략)
@@ -173,7 +175,7 @@ module tower() {
 module arm_2d() {
   hull() { circle(d = 34); translate([0, -IMU_R + 20]) square([ARM_W, 1], center = true); }
   translate([-ARM_W / 2, -ARM_L + ARM_W / 2]) square([ARM_W, ARM_L - ARM_W / 2]);
-  translate([0, -IMU_R]) square([IMU_PAD_W, GY_L + 14], center = true);
+  translate([0, -IMU_R]) square([IMU_PAD_W, DOT_L + 14], center = true);
   translate([0, -VIB_R]) circle(d = VM_D + 7);
   // 끝 범퍼(HS 충격면): 양옆 납작한 면
   translate([0, -ARM_L + 9]) square([ARM_W + 6, 18], center = true);
@@ -186,13 +188,14 @@ module arm() {
     for (a = [0 : 45 : 315]) rotate(a) translate([0, 0, -1])
       linear_extrude(ARM_T + 2) slot_2d(5.5, 11.5, 2.2);
     if (HORN_D > 0) translate([0, 0, -0.01]) cylinder(d = HORN_D, h = HORN_DEPTH);
-    // IMU 포켓 (보드 긴 변 = 암 길이 방향), 핀 헤더 쪽 홈
-    translate([0, -IMU_R, ARM_T - GY_DEPTH]) cube([GY_W, GY_L, GY_DEPTH * 2], center = true);
-    translate([GY_W / 2 - 1.5, -IMU_R, ARM_T - 2.6]) cube([3, GY_L, 3], center = true);
-    // 테이프/결속용 중앙 관통 구멍 + 케이블타이 슬롯
-    translate([0, -IMU_R, -1]) cylinder(d = 5, h = ARM_T + 2);
-    for (s = [-1, 1]) translate([s * (IMU_PAD_W / 2 - 3.2), -IMU_R, -1])
-      linear_extrude(ARM_T + 2) square([2.6, 5], center = true);
+    // DOT 포켓 (긴 변 = 암 길이 방향). 위치·방향이 매번 같도록 끼워 넣고 스트랩으로 누른다
+    translate([0, -IMU_R, ARM_T - DOT_DEPTH]) cube([DOT_W, DOT_L, DOT_DEPTH * 2], center = true);
+    // 꺼낼 때 손가락 홈 (양옆)
+    for (s = [-1, 1]) translate([s * DOT_W / 2, -IMU_R, ARM_T - DOT_DEPTH]) cylinder(d = 10, h = 5);
+    // 밀어내기용 중앙 관통 구멍 + 벨크로 스트랩 슬롯 (포켓 양옆, 암을 가로지름)
+    translate([0, -IMU_R, -1]) cylinder(d = 8, h = ARM_T + 2);
+    for (s = [-1, 1]) translate([s * (IMU_PAD_W / 2 - 3.4), -IMU_R, -1])
+      linear_extrude(ARM_T + 2) square([3.2, STRAP_W], center = true);
     // 진동모터 포켓(뒷면) + 선 홈
     translate([0, -VIB_R, -0.01]) cylinder(d = VM_D, h = VM_DEPTH);
     translate([0, -VIB_R + 10, 0.8]) cube([2.4, 16, 2], center = true);
@@ -200,7 +203,7 @@ module arm() {
     for (s = [-1, 1]) translate([s * (ARM_W / 2 - 2.5), -32, -1]) linear_extrude(ARM_T + 2) square([2.4, 4.5], center = true);
     // 중심선 + 화살표 (앞면 음각): 눈금판 읽기, IMU X축 방향 표시
     translate([0, -40, ARM_T - ENGRAVE]) linear_extrude(2) square([0.9, 50], center = true);
-    translate([0, -IMU_R - GY_L / 2 - 4.5, ARM_T - ENGRAVE]) linear_extrude(2)
+    translate([0, -IMU_R - DOT_L / 2 - 4.5, ARM_T - ENGRAVE]) linear_extrude(2)
       polygon([[-3, 2], [3, 2], [0, -3]]);
     translate([0, -ARM_L + 9, ARM_T - ENGRAVE]) linear_extrude(2)
       text("HS", size = 6, font = FONT, halign = "center", valign = "center");
@@ -278,8 +281,8 @@ module assembly() {
   // 암 로컬 좌표: 아래(-y) → 월드 -z, 앞면(+z) → 월드 +y
   color("#e07a4f") translate([0, ARM_Y - ARM_T / 2, H]) rotate([0, -SWING, 0])
     rotate([0, 180, 0]) rotate([-90, 0, 0]) arm();
-  color("#3a7d44") translate([0, ARM_Y + 2.2, H]) rotate([0, -SWING, 0]) translate([0, 0, -IMU_R])
-    cube([GY_W - 0.6, 1.6, GY_L - 0.6], center = true);
+  color("#2b2b2b") translate([0, ARM_Y + ARM_T / 2 + 10.8 / 2 - DOT_DEPTH, H]) rotate([0, -SWING, 0])
+    translate([0, 0, -IMU_R]) cube([DOT_W - 0.6, 10.8, DOT_L - 0.6], center = true);
   // 스토퍼: 충격면이 +20° 근처
   color("#999") translate([ARM_L * sin(20) + ARM_W / 2 + 4, ARM_Y, 0]) stopper();
   // 표시기

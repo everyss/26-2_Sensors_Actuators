@@ -1,17 +1,20 @@
 /*
- * rig_arduino.ino  —  벤치 리그 구동기 (Arduino Uno)
+ * rig_arduino.ino  —  벤치 리그 구동기 + 바늘 표시기 (Arduino Uno)   [Movella DOT 구성]
  *
- * 역할: 액추에이터 쪽 전담
+ * 역할: 액추에이터 쪽 전담 (센서는 Movella DOT → BLE → PC)
  *   - 표준 서보로 정강이 모사 암을 보행 패턴으로 구동
- *   - 코인 진동모터 PWM (앨리어싱/흔들림 실험)
- *   - 이벤트 참값 펄스: HS / TO / SYNC 를 STM32 로 보냄 (펄스 폭으로 구분)
- *   - 동기 LED: 카메라(100 fps)와 IMU 기록의 시간 맞춤용
+ *   - 코인 진동모터 PWM (흔들림 실험)
+ *   - 참값 이벤트: HS / TO / SYNC 시각(micros)을 직렬로 출력  →  "E,<code>,<us>"
+ *     + 200 ms마다 "T,<us>" (PC가 Arduino 시계와 PC 시계를 맞추는 데 씀)
+ *   - 동기: 'y' → LED 40 ms + 서보 꿈틀(+8°, 100 ms) → 카메라와 DOT 둘 다에 흔적
+ *   - 바늘 서보 2개: PC가 보내는 "N<raw>,<filtered>" 각도로 구동
  *
- * 배선 (README_hardware 참고)
- *   D9  → 서보 신호 (서보 전원은 외부 5~6 V, GND 공통)
+ * 배선 (hardware/README.md 참고)
+ *   D9  → 표준 서보 신호 (서보 전원은 외부 5~6 V, GND 공통)
+ *   D10 → 바늘 RAW 서보,  D11 → 바늘 FILTERED 서보
  *   D5  → MOSFET 게이트 (진동모터, 다이오드 병렬)
  *   D6  → 동기 LED (+220 Ω)
- *   D7  → 이벤트 펄스 → 분압(2.0k/3.3k) → STM32 PB3(D3)
+ *   D7  → (선택) 이벤트 펄스 출력 — 오실로스코프나 다른 MCU로 확인할 때
  *   D2  → 프리셋 버튼 (GND로 누름, 내부 풀업)
  *
  * 직렬 명령 (115200 baud, 줄 끝 \n)
@@ -24,6 +27,7 @@
 #include <Servo.h>
 
 const uint8_t PIN_SERVO = 9, PIN_VIB = 5, PIN_LED = 6, PIN_TRIG = 7, PIN_BTN = 2;
+const uint8_t PIN_NEEDLE_RAW = 10, PIN_NEEDLE_FILT = 11;
 
 // 펄스 폭 (STM32가 폭으로 이벤트 종류를 구분)
 const uint16_t PULSE_HS_US = 3000, PULSE_TO_US = 9000, PULSE_SYNC_US = 30000;
@@ -44,13 +48,26 @@ bool  impact = false;
 float overshootDeg = 6;     // 충격 모드에서 스토퍼 너머로 명령하는 각
 uint8_t vibDuty = 0;
 
-Servo sv;
+Servo sv, needleRaw, needleFilt;
+uint32_t twitchUntil = 0;           // 동기 꿈틀 끝나는 시각(ms)
+const float TWITCH_DEG = 8;
+uint32_t lastBeat = 0;
+
+void emitEvent(uint8_t code, uint32_t us) {   // PC 로그용
+  Serial.print(F("E,")); Serial.print(code); Serial.print(','); Serial.println(us);
+}
+void writeNeedle(Servo& s, float deg) {
+  deg = constrain(deg, -60.0f, 60.0f);
+  s.writeMicroseconds(1500 + (int)(deg * 10.3f));
+}
 uint32_t t0us, lastUpd, ledOffAt = 0;
 uint32_t pulseEndUs = 0; bool pulseOn = false;
 float lastPhase = 0;
 uint8_t preset = 0;
 
 void startPulse(uint16_t widthUs, bool led) {
+  uint8_t code = (widthUs < 6000) ? 1 : (widthUs < 18000) ? 2 : 3;
+  emitEvent(code, micros());
   digitalWrite(PIN_TRIG, HIGH);
   pulseOn = true; pulseEndUs = micros() + widthUs;
   if (led) { digitalWrite(PIN_LED, HIGH); ledOffAt = millis() + LED_MS; }
@@ -128,7 +145,12 @@ void handleSerial() {
       case 's': stanceFrac = constrain(v, 0.3f, 0.8f); break;
       case 'i': impact = v > 0.5f; break;
       case 'v': vibDuty = (uint8_t)constrain(v, 0, 255); analogWrite(PIN_VIB, vibDuty); break;
-      case 'y': startPulse(PULSE_SYNC_US, true); Serial.println(F("# sync")); break;
+      case 'y': startPulse(PULSE_SYNC_US, true); twitchUntil = millis() + 100; break;
+      case 'N': {   // 바늘: N<raw>,<filtered>  (상태 출력 없이 조용히 처리)
+        char* c = strchr(buf, ',');
+        writeNeedle(needleRaw, v);
+        if (c) writeNeedle(needleFilt, atof(c + 1));
+        continue; }
       case 'c': servoCenterUs = (int)v; break;
       case 'g': servoUsPerDeg = v; break;
       case 'P': applyPreset((uint8_t)v); break;
@@ -153,6 +175,8 @@ void setup() {
   pinMode(PIN_BTN, INPUT_PULLUP);
   Serial.begin(115200);
   sv.attach(PIN_SERVO, 500, 2500);
+  needleRaw.attach(PIN_NEEDLE_RAW); needleFilt.attach(PIN_NEEDLE_FILT);
+  writeNeedle(needleRaw, 0); writeNeedle(needleFilt, 0);
   writeDeg(0);
   t0us = lastUpd = micros();
   Serial.println(F("# rig_arduino ready. '?' for status"));
@@ -165,15 +189,18 @@ void loop() {
   if (ledOffAt && (int32_t)(millis() - ledOffAt) >= 0) { digitalWrite(PIN_LED, LOW); ledOffAt = 0; }
   handleSerial();
   handleButton();
+  if (millis() - lastBeat >= 200) { lastBeat = millis(); Serial.print(F("T,")); Serial.println(micros()); }
+  float tw = (twitchUntil && (int32_t)(millis() - twitchUntil) < 0) ? TWITCH_DEG : 0;
+  if (twitchUntil && tw == 0) twitchUntil = 0;
 
   if (now - lastUpd < 5000) return;          // 200 Hz 명령 갱신 (서보 자체는 50 Hz 프레임)
   lastUpd = now;
   float t = (now - t0us) * 1e-6f;
 
   if (mode == 0) {
-    writeDeg(holdDeg);
+    writeDeg(holdDeg + tw);
   } else if (mode == 1) {
-    writeDeg(sineAmp * sin(2 * PI * sineHz * t));
+    writeDeg(sineAmp * sin(2 * PI * sineHz * t) + tw);
   } else {
     float ph = fmod(t / gaitT, 1.0f);
     float deg = gaitAngle(ph);
@@ -182,6 +209,6 @@ void loop() {
     if (ph >= stanceFrac && lastPhase >= stanceFrac && lastDeg < hsDeg && deg >= hsDeg) startPulse(PULSE_HS_US, true);
     if (lastPhase < stanceFrac && ph >= stanceFrac) startPulse(PULSE_TO_US, false);
     lastPhase = ph; lastDeg = deg;
-    writeDeg(deg);
+    writeDeg(deg + tw);
   }
 }

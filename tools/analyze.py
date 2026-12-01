@@ -4,6 +4,7 @@
   python3 analyze.py vib    ../data/E2_*.csv            --out ../results/E2
   python3 analyze.py gait   ../data/E3_*.csv            --out ../results/E3          (참값 = Arduino 명령 펄스)
   python3 analyze.py gait   ../data/E4_S1_t1.csv --video ../data/E4_S1_t1_video.csv --out ../results/E4  (참값 = 영상)
+  python3 analyze.py alias  ../data/E2_*.csv --factor 4 --out ../results/E2b    (DOT: 다운샘플 앨리어싱 데모)
 
 gait 분석의 기준
   - 실시간 출력의 '실효 지연' = HS 시점 오차 평균 − 사후(영위상) 필터의 HS 시점 오차 평균
@@ -50,7 +51,7 @@ def cmd_noise(files, out, vib=False):
     for path in files:
         d, meta, fs = logio.load(path)
         name = os.path.splitext(os.path.basename(path))[0]
-        lab = f"{name} (AAF {'ON' if meta.get('aaf') == '1' else 'OFF'}, {fs:g} Hz)"
+        lab = f"{name} ({fs:g} Hz)" if "aaf" not in meta else f"{name} (AAF {'ON' if meta.get('aaf') == '1' else 'OFF'}, {fs:g} Hz)"
         w = w_signal(d, meta)
         r = dict(file=name, aaf=meta.get("aaf"), fs=fs)
         for k, v in F.noise_metrics(w, fs).items():
@@ -101,7 +102,8 @@ def _bar_shake(files, out):
         d, meta, fs = logio.load(path)
         vals = [np.std(d[c]) if c in d else np.nan for c in cols]
         ax.bar(np.arange(5) + i * width, vals, width,
-               label=f"AAF {'ON' if meta.get('aaf') == '1' else 'OFF'}")
+               label=(f"AAF {'ON' if meta.get('aaf') == '1' else 'OFF'}" if "aaf" in meta
+                      else os.path.splitext(os.path.basename(path))[0]))
     ax.set_xticks(np.arange(5) + width * (len(files) - 1) / 2); ax.set_xticklabels(labels)
     ax.set(ylabel="표준편차 (deg/s)", title="정지 + 진동 상태의 흔들림 크기")
     ax.legend(); fig.tight_layout(); fig.savefig(os.path.join(out, "shake_bar.png")); plt.close(fig)
@@ -135,10 +137,17 @@ def truth_from_video(d, video_csv, fps_default=100.0):
     return hs, to, dict(fps=fps, clock_scale=scale, n_sync=len(vs))
 
 
-def cmd_gait(files, out, video=None, fc=10.0, d_list=(1, 2, 3, 5, 8, 10, 15), kf_r=1.0, tol=0.10, wtol=0.30,
+def d_list_for(fs, ms=(8, 17, 25, 33, 50, 67, 83, 100)):
+    """고정지연 후보(샘플 수): 약 10–100 ms를 출력 속도에 맞춰 변환 (60 Hz → 1..6, 120 Hz → 1,2,3,4,6,8,10,12)."""
+    return tuple(sorted({max(1, round(m * fs / 1000)) for m in ms}))
+
+
+def cmd_gait(files, out, video=None, fc=10.0, d_list=None, kf_r=1.0, tol=0.10, wtol=0.30,
              euro=(8.0, 0.01, 10.0)):
     os.makedirs(out, exist_ok=True)
-    kf_q = F.kalman_q_for_cutoff(fc, 100.0, kf_r, "rts")   # RTS(사후)의 -3 dB = fc 가 되도록 → 계열 간 공정 비교
+    fs0 = logio.load(files[0])[2]
+    d_list = d_list or d_list_for(fs0)
+    kf_q = F.kalman_q_for_cutoff(fc, fs0, kf_r, "rts")   # RTS(사후)의 -3 dB = fc 가 되도록 → 계열 간 공정 비교
     per = {}            # name → list of dicts (파일별)
     stride_err = {}     # name → list of arrays (참값 HS 순서대로, NaN 포함) — 통계용
     example = None
@@ -196,7 +205,8 @@ def cmd_gait(files, out, video=None, fc=10.0, d_list=(1, 2, 3, 5, 8, 10, 15), kf
 
     order = {"raw": 0, "causal": 1, "fixed-lag": 2, "offline": 3}
     summ.sort(key=lambda s: (["raw", "Butterworth", "1euro", "Kalman"].index(s["family"]), order[s["timing"]], s["d"] or 0))
-    lines = [f"- 파일 {len(files)}개, 참값 HS {summ[0]['n_true']}개, fc = {fc} Hz, 칼만 q = {kf_q:.0f} (R = {kf_r})",
+    lines = [f"- 파일 {len(files)}개, 출력 {fs0:g} Hz, 참값 HS {summ[0]['n_true']}개, fc = {fc} Hz, 칼만 q = {kf_q:.0f} (R = {kf_r}),"
+             f" 고정지연 d = {', '.join(f'{d}({1000 * d / fs0:.0f} ms)' for d in d_list)}",
              f"- 참값: {'영상 주석(SYNC 정렬)' if video else 'Arduino 명령 펄스(서보 지연 포함 → 실효 지연은 사후 대비 차이로 봄)'}",
              f"- 사후 수준 판정: HS 지터 ≤ 사후 지터 × {1 + tol:.2f} + 1 ms, 그리고 파형 RMSE(사후 기준 대비) ≤ 원신호 RMSE × {wtol:.2f}"
              "  (= 원신호가 사후 결과와 다른 정도를 {:.0f}% 이상 줄임)".format(100 * (1 - wtol)),
@@ -294,6 +304,45 @@ def _aligned_err(est, true, win=0.25):
     return out
 
 
+# ---------------------------------------------------------------- E2b: 다운샘플 앨리어싱 (DOT용)
+def cmd_alias(files, out, factor=4):
+    """DOT은 내부 AAF를 끌 수 없으므로, 기록된 신호를 1/factor로 다운샘플하며
+    ① 그냥 솎아내기(사전 필터 없음) ② 저역통과 후 솎아내기(사전 필터 있음)를 비교한다.
+    기준 = 원 속도에서 새 나이퀴스트의 80 %로 영위상 저역통과한 신호."""
+    from scipy import signal as sg
+    os.makedirs(out, exist_ok=True)
+    lines = [f"| 파일 | 원 속도 | 다운샘플 | 솎아내기만 RMSE | 사전 필터 후 RMSE | 감소율 |", "|---|---:|---:|---:|---:|---:|"]
+    fig, axs = plt.subplots(len(files), 2, figsize=(12, 3.6 * len(files)), squeeze=False)
+    for r, path in enumerate(files):
+        d, meta, fs = logio.load(path)
+        x = w_signal(d, meta); fs2 = fs / factor; nyq2 = fs2 / 2
+        b, a = sg.butter(4, 0.8 * nyq2, fs=fs)
+        ref = sg.filtfilt(b, a, x)[::factor]
+        naive = x[::factor]
+        aaf = sg.lfilter(b, a, x, zi=sg.lfilter_zi(b, a) * x[0])[0][::factor]
+        D = F.delay_and_rmse(aaf, ref, fs2)[0]                      # 사전 필터의 지연은 빼고 비교
+        sh = int(round(D * fs2 / 1000))
+        e_n = np.sqrt(np.mean((naive - ref) ** 2)); e_a = np.sqrt(np.mean((aaf[sh:] - ref[:len(ref) - sh]) ** 2))
+        name = os.path.splitext(os.path.basename(path))[0]
+        lines.append(f"| {name} | {fs:g} Hz | {fs2:g} Hz | {e_n:.2f} | {e_a:.2f} (지연 {D:.0f} ms 보정) | {100 * (1 - e_a / e_n):.0f} % |")
+        t2 = d["t"][::factor]; m = (t2 > t2[len(t2) // 2]) & (t2 < t2[len(t2) // 2] + 2.5)
+        ax = axs[r, 0]
+        ax.plot(d["t"], x, color="#bbbbbb", lw=1, label=f"원 신호 {fs:g} Hz")
+        ax.plot(t2[m], naive[m], "o-", ms=3, color="#d9572b", label=f"솎아내기만 {fs2:g} Hz")
+        ax.plot(t2[m], aaf[m], "s-", ms=3, color="#1f5fad", label="사전 필터 후")
+        ax.set_xlim(t2[m][0], t2[m][-1]); ax.set(xlabel="시간 (s)", ylabel="deg/s", title=name); ax.legend(fontsize=7)
+        for y, lab, c in ((naive, "솎아내기만", "#d9572b"), (aaf, "사전 필터 후", "#1f5fad")):
+            f_, P = sg.welch(y - y.mean(), fs=fs2, nperseg=min(len(y), int(4 * fs2)))
+            axs[r, 1].plot(f_, 10 * np.log10(P + 1e-12), color=c, label=lab)
+        axs[r, 1].set(xlabel="주파수 (Hz)", ylabel="PSD (dB)", title=f"{fs2:g} Hz 스펙트럼"); axs[r, 1].legend(fontsize=7)
+    fig.tight_layout(); fig.savefig(os.path.join(out, "alias_decimation.png")); plt.close(fig)
+    lines += ["", f"- 다운샘플 배율 {factor}. 사전 필터 = 4차 Butterworth, 새 나이퀴스트의 80 %.",
+              "- 솎아내기만 하면 새 나이퀴스트보다 빠른 성분(충격 링잉, 진동)이 낮은 주파수로 접혀 들어와 오차가 커진다.",
+              "  이 오차는 다운샘플 뒤에는 어떤 필터로도 되돌릴 수 없다 → 사전(취득 단계) 필터가 필요한 이유."]
+    _write(out, "alias", lines)
+    print("\n".join(lines))
+
+
 def _write(out, name, lines):
     with open(os.path.join(out, f"{name}.md"), "w") as f:
         f.write("\n".join(lines) + "\n")
@@ -302,7 +351,8 @@ def _write(out, name, lines):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("mode", choices=["static", "vib", "gait"])
+    p.add_argument("mode", choices=["static", "vib", "gait", "alias"])
+    p.add_argument("--factor", type=int, default=4, help="alias: 다운샘플 배율")
     p.add_argument("files", nargs="+")
     p.add_argument("--out", default="../results")
     p.add_argument("--video", nargs="*", help="gait: 영상 주석 CSV (파일 순서대로)")
@@ -311,7 +361,9 @@ def main():
     p.add_argument("--tol", type=float, default=0.10)
     p.add_argument("--wtol", type=float, default=0.30)
     a = p.parse_args()
-    if a.mode in ("static", "vib"):
+    if a.mode == "alias":
+        cmd_alias(a.files, a.out, a.factor)
+    elif a.mode in ("static", "vib"):
         cmd_noise(a.files, a.out, vib=a.mode == "vib")
     else:
         cmd_gait(a.files, a.out, a.video, a.fc, kf_r=a.kf_r, tol=a.tol, wtol=a.wtol)
