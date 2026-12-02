@@ -158,9 +158,20 @@ def _euro_fixed_lag(x, fs, euro, d):
 # ----------------------------------------------------------------------------
 # 5. 보행 이벤트 검출 (정강이 시상면 각속도)
 # ----------------------------------------------------------------------------
-def detect_events(w, fs, ms_height=None, min_stride_s=0.6, hs_win=(0.03, 0.35), to_win=(0.05, 0.45)):
-    """mid-swing(MS) = 큰 양의 피크. HS = MS 뒤 첫 극소, TO = MS 앞 극소 (Aminian 2002 계열).
-    반환: dict(ms, hs, to) 샘플 인덱스(실수, 포물선 보간)."""
+def _first_min(seg, frac=0.5):
+    """구간 안의 '첫 번째 뚜렷한 극소': 구간 최솟값 깊이의 frac 이상인 극소 중 가장 앞의 것.
+    (정강이 HS 부근은 골이 두 번 나오는 경우가 많아, 단순 최솟값은 걸음마다 다른 골을 고른다)"""
+    lo = seg.min(); hi = seg[0]
+    thr = hi - frac * (hi - lo)
+    d = np.diff(seg)
+    mins = np.where((d[:-1] < 0) & (d[1:] >= 0))[0] + 1
+    mins = [m for m in mins if seg[m] <= thr]
+    return int(mins[0]) if mins else int(np.argmin(seg))
+
+
+def detect_events(w, fs, ms_height=None, min_stride_s=0.6, hs_win=(0.03, 0.35), to_win=(0.05, 0.45), hs_rule="first"):
+    """mid-swing(MS) = 큰 양의 피크. HS = MS 뒤 첫 뚜렷한 극소(hs_rule='first') 또는 창 안 최솟값('global'),
+    TO = MS 앞 극소 (Aminian 2002 계열). 반환: dict(ms, hs, to) 샘플 인덱스(실수, 포물선 보간)."""
     w = np.asarray(w, float)
     ok = np.isfinite(w)
     ww = np.where(ok, w, np.nanmedian(w))
@@ -171,7 +182,8 @@ def detect_events(w, fs, ms_height=None, min_stride_s=0.6, hs_win=(0.03, 0.35), 
     for p in ms:
         a, b = p + int(hs_win[0] * fs), p + int(hs_win[1] * fs)
         if b < len(ww) and ok[a:b].all():
-            hs.append(_parabolic(ww, a + int(np.argmin(ww[a:b]))))
+            j = _first_min(ww[a:b]) if hs_rule == "first" else int(np.argmin(ww[a:b]))
+            hs.append(_parabolic(ww, a + j))
         a, b = p - int(to_win[1] * fs), p - int(to_win[0] * fs)
         if a >= 0 and ok[a:b].all():
             to.append(_parabolic(ww, a + int(np.argmin(ww[a:b]))))

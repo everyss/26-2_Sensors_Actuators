@@ -145,7 +145,10 @@ def d_list_for(fs, ms=(8, 17, 25, 33, 50, 67, 83, 100)):
 def cmd_gait(files, out, video=None, fc=10.0, d_list=None, kf_r=1.0, tol=0.10, wtol=0.30,
              euro=(8.0, 0.01, 10.0)):
     os.makedirs(out, exist_ok=True)
-    fs0 = logio.load(files[0])[2]
+    _d0, _m0, fs0 = logio.load(files[0])
+    truth_label = ("영상 주석(SYNC 정렬)" if video else
+                   "같은 쪽 발 센서 HS/TO (같은 시계, 정강이와 일정한 시차는 제거)" if _m0.get("truth") == "foot_gyro_same_clock" else
+                   "Arduino 명령 펄스(서보 지연 포함 → 실효 지연은 사후 대비 차이로 봄)")
     d_list = d_list or d_list_for(fs0)
     kf_q = F.kalman_q_for_cutoff(fc, fs0, kf_r, "rts")   # RTS(사후)의 -3 dB = fc 가 되도록 → 계열 간 공정 비교
     per = {}            # name → list of dicts (파일별)
@@ -173,12 +176,17 @@ def cmd_gait(files, out, video=None, fc=10.0, d_list=None, kf_r=1.0, tol=0.10, w
         for r in res:
             ev = F.detect_events(r["y"], fs)
             err = _aligned_err(ev["hs"] / fs, hs_true + b_hs)
+            # 참값 잡음과 무관한 지표: 사후(영위상) HS와의 보폭별 차이
+            ref_hs = ev_ref["hs"] / fs
+            dref = _aligned_err(ev["hs"] / fs, ref_hs, win=0.25)
+            dref = dref[np.isfinite(dref)]
             to_err = _aligned_err(ev["to"] / fs, to_true + b_to)
             D, rmse, _ = F.delay_and_rmse(r["y"], ref, fs)
             per.setdefault(r["name"], []).append(dict(
                 family=r["family"], timing=r["timing"], d=r["d"], hs_mean=np.nanmean(err) * 1000,
                 hs_sd=np.nanstd(err) * 1000, to_mean=np.nanmean(to_err) * 1000, to_sd=np.nanstd(to_err) * 1000,
-                D=D, rmse=rmse, ref_rms=ref_rms, n=int(np.isfinite(err).sum()), n_true=len(hs_true)))
+                D=D, rmse=rmse, ref_rms=ref_rms, n=int(np.isfinite(err).sum()), n_true=len(hs_true),
+                vsoff_sd=float(np.std(dref) * 1000) if len(dref) > 3 else np.nan))
             stride_err.setdefault(r["name"], []).append(err * 1000)
         if example is None:
             example = (d["t"], res, hs_true, fs, os.path.basename(path))
@@ -187,7 +195,7 @@ def cmd_gait(files, out, video=None, fc=10.0, d_list=None, kf_r=1.0, tol=0.10, w
     summ = []
     for name, lst in per.items():
         s = {k: lst[0][k] for k in ("family", "timing", "d")}
-        for k in ("hs_mean", "hs_sd", "to_mean", "to_sd", "D", "rmse", "ref_rms"):
+        for k in ("hs_mean", "hs_sd", "to_mean", "to_sd", "D", "rmse", "ref_rms", "vsoff_sd"):
             s[k] = float(np.nanmean([v[k] for v in lst]))
         s["n"] = sum(v["n"] for v in lst); s["n_true"] = sum(v["n_true"] for v in lst); s["name"] = name
         summ.append(s)
@@ -207,16 +215,16 @@ def cmd_gait(files, out, video=None, fc=10.0, d_list=None, kf_r=1.0, tol=0.10, w
     summ.sort(key=lambda s: (["raw", "Butterworth", "1euro", "Kalman"].index(s["family"]), order[s["timing"]], s["d"] or 0))
     lines = [f"- 파일 {len(files)}개, 출력 {fs0:g} Hz, 참값 HS {summ[0]['n_true']}개, fc = {fc} Hz, 칼만 q = {kf_q:.0f} (R = {kf_r}),"
              f" 고정지연 d = {', '.join(f'{d}({1000 * d / fs0:.0f} ms)' for d in d_list)}",
-             f"- 참값: {'영상 주석(SYNC 정렬)' if video else 'Arduino 명령 펄스(서보 지연 포함 → 실효 지연은 사후 대비 차이로 봄)'}",
+             f"- 참값: {truth_label}",
              f"- 사후 수준 판정: HS 지터 ≤ 사후 지터 × {1 + tol:.2f} + 1 ms, 그리고 파형 RMSE(사후 기준 대비) ≤ 원신호 RMSE × {wtol:.2f}"
              "  (= 원신호가 사후 결과와 다른 정도를 {:.0f}% 이상 줄임)".format(100 * (1 - wtol)),
              "- 실효 지연은 사후(영위상) 대비 값이라 음수가 될 수 있음 (충격 파형을 덜 평활하면 극소가 더 일찍 잡힘)",
              "- 참값 치우침(사후 기준 대비 중앙값, 제거 후 비교) HS / TO (ms): "
              + "; ".join(f"{n} {a:+.0f} / {b:+.0f}" for n, a, b in bias_log),
-             "", "| 계열 | 시점 | 설정 | 실효 지연 (ms) | HS 지터 SD (ms) | TO 오차 평균±SD (ms) | 파형 지연 D (ms) | 파형 RMSE (deg/s) | 사후 수준 |",
-             "|---|---|---|---:|---:|---:|---:|---:|:---:|"]
+             "", "| 계열 | 시점 | 설정 | 실효 지연 (ms) | HS 지터 SD vs 참값 (ms) | HS 차이 SD vs 사후 (ms) | TO 오차 평균±SD (ms) | 파형 지연 D (ms) | 파형 RMSE (deg/s) | 사후 수준 |",
+             "|---|---|---|---:|---:|---:|---:|---:|---:|:---:|"]
     for s in summ:
-        lines.append(f"| {s['family']} | {s['timing']} | {s['name']} | {s['lat']:+.1f} | {s['hs_sd']:.1f} | "
+        lines.append(f"| {s['family']} | {s['timing']} | {s['name']} | {s['lat']:+.1f} | {s['hs_sd']:.1f} | {s['vsoff_sd']:.1f} | "
                      f"{s['to_mean']:+.1f} ± {s['to_sd']:.1f} | {s['D']:.1f} | {s['rmse']:.2f} | {'O' if s['offline_level'] else ''} |")
     lines += ["", "## 최소 지연 d* (계열별, 실시간 중 '사후 수준'을 처음 만족하는 설정)", ""]
     for fam, s in dstar.items():

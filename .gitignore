@@ -6,3 +6,6 @@ data/sim/
 *.mp4
 *.mov
 *.avi
+
+# 정리된 중간 파일(다시 만들 수 있음)
+results/live/*/prepared/
