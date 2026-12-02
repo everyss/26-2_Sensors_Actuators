@@ -1,0 +1,1060 @@
+{
+ "subject": "S02",
+ "created": "2026-12-01T17:52:38.043+09:00",
+ "sensors": {
+  "PELV": {
+   "mac": "D4:22:CD:07:B0:B1",
+   "device_id": "8010231280372906",
+   "tag": "Movella DOT(M)",
+   "fw": "3.0.0"
+  },
+  "R_THI": {
+   "mac": "D4:22:CD:07:B2:5C",
+   "device_id": "8010231280078106",
+   "tag": "Movella DOT(RT)",
+   "fw": "3.0.0"
+  },
+  "L_THI": {
+   "mac": "D4:22:CD:07:AF:8E",
+   "device_id": "8010231280021106",
+   "tag": "Movella DOT(LT)",
+   "fw": "3.0.0"
+  },
+  "R_SHK": {
+   "mac": "D4:22:CD:07:B0:AB",
+   "device_id": "8010231280329506",
+   "tag": "Movella DOT(RS)",
+   "fw": "3.0.0"
+  },
+  "L_SHK": {
+   "mac": "D4:22:CD:07:AF:7C",
+   "device_id": "8010231280037506",
+   "tag": "Movella DOT(LS)",
+   "fw": "3.0.0"
+  },
+  "R_FT": {
+   "mac": "D4:22:CD:07:AA:EE",
+   "device_id": "8010233280077906",
+   "tag": "Movella DOT(RF)",
+   "fw": "3.0.0"
+  },
+  "L_FT": {
+   "mac": "D4:22:CD:07:C1:E2",
+   "device_id": "8010234280121606",
+   "tag": "Movella DOT(LF)",
+   "fw": "3.0.0"
+  },
+  "BACK": {
+   "mac": "D4:22:CD:07:B4:DD",
+   "device_id": "8010231280009806",
+   "tag": "Movella DOT(BK)",
+   "fw": "3.0.0"
+  }
+ },
+ "conditions": [
+  {
+   "name": "TABLE",
+   "t_pc_start0": 1796115325.2663639,
+   "iso_start": "2026-12-01T17:55:25.266+09:00",
+   "per_sensor": {
+    "PELV": {
+     "t_pc_cmd": 1796115325.2663639,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115325,
+     "index": 8,
+     "secs": 65535,
+     "bytes": 704512,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_TABLE_PELV.csv",
+      "packets": 8373,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T18:55:40.698+09:00"
+     }
+    },
+    "R_THI": {
+     "t_pc_cmd": 1796115325.8115783,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115325,
+     "index": 8,
+     "secs": 65535,
+     "bytes": 704512,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_TABLE_R_THI.csv",
+      "packets": 8345,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T18:55:42.152+09:00"
+     }
+    },
+    "L_THI": {
+     "t_pc_cmd": 1796115326.3048456,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115326,
+     "index": 8,
+     "secs": 65535,
+     "bytes": 704512,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_TABLE_L_THI.csv",
+      "packets": 8316,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T18:54:46.773+09:00"
+     }
+    },
+    "R_SHK": {
+     "t_pc_cmd": 1796115326.7845995,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115326,
+     "index": 8,
+     "secs": 65535,
+     "bytes": 704512,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_TABLE_R_SHK.csv",
+      "packets": 8288,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T18:54:49.222+09:00"
+     }
+    },
+    "L_SHK": {
+     "t_pc_cmd": 1796115327.2647812,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115327,
+     "index": 8,
+     "secs": 65535,
+     "bytes": 704512,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_TABLE_L_SHK.csv",
+      "packets": 8258,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T18:57:50.454+09:00"
+     }
+    },
+    "R_FT": {
+     "t_pc_cmd": 1796115327.7779918,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115327,
+     "index": 8,
+     "secs": 65535,
+     "bytes": 704512,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_TABLE_R_FT.csv",
+      "packets": 8226,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T18:54:49.557+09:00"
+     }
+    },
+    "L_FT": {
+     "t_pc_cmd": 1796115328.247777,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115328,
+     "index": 8,
+     "secs": 65535,
+     "bytes": 471040,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_TABLE_L_FT.csv",
+      "packets": 8190,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T18:55:18.114+09:00"
+     }
+    },
+    "BACK": {
+     "t_pc_cmd": 1796115328.7853935,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115328,
+     "index": 8,
+     "secs": 65535,
+     "bytes": 471040,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_TABLE_BACK.csv",
+      "packets": 8168,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T18:55:52.727+09:00"
+     }
+    }
+   },
+   "t_pc_start1": 1796115329.2769785,
+   "t_pc_stop0": 1796115395.1704674,
+   "t_pc_stop1": 1796115397.2159433,
+   "iso_stop": "2026-12-01T17:56:40.197+09:00"
+  },
+  {
+   "name": "WALK_SLOW",
+   "t_pc_start0": 1796115489.9660108,
+   "iso_start": "2026-12-01T17:58:09.966+09:00",
+   "per_sensor": {
+    "PELV": {
+     "t_pc_cmd": 1796115489.9660108,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115490,
+     "index": 9,
+     "secs": 65535,
+     "bytes": 471040,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_WALK_SLOW_1_PELV.csv",
+      "packets": 4992,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T18:58:14.079+09:00"
+     }
+    },
+    "R_THI": {
+     "t_pc_cmd": 1796115491.0860672,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115491,
+     "index": 9,
+     "secs": 65535,
+     "bytes": 471040,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_WALK_SLOW_1_R_THI.csv",
+      "packets": 4925,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T18:58:14.562+09:00"
+     }
+    },
+    "L_THI": {
+     "t_pc_cmd": 1796115491.8408535,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115492,
+     "index": 9,
+     "secs": 65535,
+     "bytes": 471040,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_WALK_SLOW_1_L_THI.csv",
+      "packets": 4888,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T18:57:14.731+09:00"
+     }
+    },
+    "R_SHK": {
+     "t_pc_cmd": 1796115492.3607502,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115492,
+     "index": 9,
+     "secs": 65535,
+     "bytes": 471040,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_WALK_SLOW_1_R_SHK.csv",
+      "packets": 4859,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T18:57:17.527+09:00"
+     }
+    },
+    "L_SHK": {
+     "t_pc_cmd": 1796115492.894989,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115493,
+     "index": 9,
+     "secs": 65535,
+     "bytes": 471040,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_WALK_SLOW_1_L_SHK.csv",
+      "packets": 4835,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T19:00:29.226+09:00"
+     }
+    },
+    "R_FT": {
+     "t_pc_cmd": 1796115493.4222462,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115493,
+     "index": 9,
+     "secs": 65535,
+     "bytes": 471040,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_WALK_SLOW_1_R_FT.csv",
+      "packets": 4791,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T18:57:16.131+09:00"
+     }
+    },
+    "L_FT": {
+     "t_pc_cmd": 1796115494.046112,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115494,
+     "index": 9,
+     "secs": 65535,
+     "bytes": 471040,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_WALK_SLOW_1_L_FT.csv",
+      "packets": 4751,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T18:57:44.978+09:00"
+     }
+    },
+    "BACK": {
+     "t_pc_cmd": 1796115494.5425577,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115494,
+     "index": 9,
+     "secs": 65535,
+     "bytes": 471040,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_WALK_SLOW_1_BACK.csv",
+      "packets": 4720,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T18:58:22.056+09:00"
+     }
+    }
+   },
+   "t_pc_start1": 1796115495.0542316,
+   "t_pc_stop0": 1796115531.977119,
+   "t_pc_stop1": 1796115534.2994742,
+   "iso_stop": "2026-12-01T17:58:58.021+09:00",
+   "file_name": "WALK_SLOW_1"
+  },
+  {
+   "name": "WALK_SLOW",
+   "t_pc_start0": 1796115595.6629202,
+   "iso_start": "2026-12-01T17:59:55.662+09:00",
+   "per_sensor": {
+    "PELV": {
+     "t_pc_cmd": 1796115595.6629202,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115595,
+     "index": 10,
+     "secs": 65535,
+     "bytes": 1171456,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_WALK_SLOW_2_PELV.csv",
+      "packets": 18861,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T19:07:53.796+09:00"
+     }
+    },
+    "R_THI": {
+     "t_pc_cmd": 1796115596.4762688,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115596,
+     "index": 10,
+     "secs": 65535,
+     "bytes": 1171456,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_WALK_SLOW_2_R_THI.csv",
+      "packets": 18854,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T19:07:55.267+09:00"
+     }
+    },
+    "L_THI": {
+     "t_pc_cmd": 1796115597.0348892,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115597,
+     "index": 10,
+     "secs": 65535,
+     "bytes": 1171456,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_WALK_SLOW_2_L_THI.csv",
+      "packets": 18828,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T19:06:42.739+09:00"
+     }
+    },
+    "R_SHK": {
+     "t_pc_cmd": 1796115597.5173087,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115597,
+     "index": 10,
+     "secs": 65535,
+     "bytes": 1171456,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_WALK_SLOW_2_R_SHK.csv",
+      "packets": 18803,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T19:06:47.498+09:00"
+     }
+    },
+    "L_SHK": {
+     "t_pc_cmd": 1796115598.0573092,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115598,
+     "index": 10,
+     "secs": 65535,
+     "bytes": 1171456,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_WALK_SLOW_2_L_SHK.csv",
+      "packets": 18771,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T19:10:42.445+09:00"
+     }
+    },
+    "R_FT": {
+     "t_pc_cmd": 1796115598.512017,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115598,
+     "index": 10,
+     "secs": 65535,
+     "bytes": 1171456,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_WALK_SLOW_2_R_FT.csv",
+      "packets": 18742,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T19:06:46.136+09:00"
+     }
+    },
+    "L_FT": {
+     "t_pc_cmd": 1796115599.1139035,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115599,
+     "index": 10,
+     "secs": 65535,
+     "bytes": 1171456,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_WALK_SLOW_2_L_FT.csv",
+      "packets": 18699,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T19:07:22.125+09:00"
+     }
+    },
+    "BACK": {
+     "t_pc_cmd": 1796115599.593511,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115599,
+     "index": 10,
+     "secs": 65535,
+     "bytes": 1171456,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_WALK_SLOW_2_BACK.csv",
+      "packets": 18667,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T19:08:08.883+09:00"
+     }
+    }
+   },
+   "t_pc_start1": 1796115600.1106756,
+   "t_pc_stop0": 1796115753.0373244,
+   "t_pc_stop1": 1796115755.5811,
+   "iso_stop": "2026-12-01T18:02:39.292+09:00",
+   "file_name": "WALK_SLOW_2"
+  },
+  {
+   "name": "WALK_FAST",
+   "t_pc_start0": 1796115774.6256564,
+   "iso_start": "2026-12-01T18:02:54.625+09:00",
+   "per_sensor": {
+    "PELV": {
+     "t_pc_cmd": 1796115774.6256564,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115774,
+     "index": 11,
+     "secs": 65535,
+     "bytes": 1171456,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_WALK_FAST_PELV.csv",
+      "packets": 20017,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T19:18:10.170+09:00"
+     }
+    },
+    "R_THI": {
+     "t_pc_cmd": 1796115775.4076002,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115775,
+     "index": 11,
+     "secs": 65535,
+     "bytes": 1171456,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_WALK_FAST_R_THI.csv",
+      "packets": 19981,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T19:18:11.628+09:00"
+     }
+    },
+    "L_THI": {
+     "t_pc_cmd": 1796115775.8878207,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115776,
+     "index": 11,
+     "secs": 65535,
+     "bytes": 1171456,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_WALK_FAST_L_THI.csv",
+      "packets": 19952,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T19:16:44.785+09:00"
+     }
+    },
+    "R_SHK": {
+     "t_pc_cmd": 1796115776.3703704,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115776,
+     "index": 11,
+     "secs": 65535,
+     "bytes": 1171456,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_WALK_FAST_R_SHK.csv",
+      "packets": 19930,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T19:16:50.664+09:00"
+     }
+    },
+    "L_SHK": {
+     "t_pc_cmd": 1796115776.9466498,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115777,
+     "index": 11,
+     "secs": 65535,
+     "bytes": 1171456,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_WALK_FAST_L_SHK.csv",
+      "packets": 19894,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T19:21:26.855+09:00"
+     }
+    },
+    "R_FT": {
+     "t_pc_cmd": 1796115777.4099507,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115777,
+     "index": 11,
+     "secs": 65535,
+     "bytes": 1171456,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_WALK_FAST_R_FT.csv",
+      "packets": 19869,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T19:16:50.282+09:00"
+     }
+    },
+    "L_FT": {
+     "t_pc_cmd": 1796115777.9861317,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115778,
+     "index": 11,
+     "secs": 65535,
+     "bytes": 1171456,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_WALK_FAST_L_FT.csv",
+      "packets": 19825,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T19:17:33.379+09:00"
+     }
+    },
+    "BACK": {
+     "t_pc_cmd": 1796115778.49714,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115778,
+     "index": 11,
+     "secs": 65535,
+     "bytes": 1171456,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_WALK_FAST_BACK.csv",
+      "packets": 19793,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T19:18:29.158+09:00"
+     }
+    }
+   },
+   "t_pc_start1": 1796115779.0113387,
+   "t_pc_stop0": 1796115941.542928,
+   "t_pc_stop1": 1796115943.836091,
+   "iso_stop": "2026-12-01T18:05:47.791+09:00"
+  },
+  {
+   "name": "TURN",
+   "t_pc_start0": 1796115975.3141677,
+   "iso_start": "2026-12-01T18:06:15.314+09:00",
+   "per_sensor": {
+    "PELV": {
+     "t_pc_cmd": 1796115975.3141677,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115975,
+     "index": 12,
+     "secs": 65535,
+     "bytes": 704512,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_TURN_PELV.csv",
+      "packets": 9072,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T19:22:49.387+09:00"
+     }
+    },
+    "R_THI": {
+     "t_pc_cmd": 1796115976.1475253,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115976,
+     "index": 12,
+     "secs": 65535,
+     "bytes": 704512,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_TURN_R_THI.csv",
+      "packets": 9039,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T19:22:49.838+09:00"
+     }
+    },
+    "L_THI": {
+     "t_pc_cmd": 1796115976.659364,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115976,
+     "index": 12,
+     "secs": 65535,
+     "bytes": 704512,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_TURN_L_THI.csv",
+      "packets": 9021,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T19:21:17.730+09:00"
+     }
+    },
+    "R_SHK": {
+     "t_pc_cmd": 1796115977.171666,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115977,
+     "index": 12,
+     "secs": 65535,
+     "bytes": 704512,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_TURN_R_SHK.csv",
+      "packets": 8985,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T19:21:22.521+09:00"
+     }
+    },
+    "L_SHK": {
+     "t_pc_cmd": 1796115977.9277859,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115978,
+     "index": 12,
+     "secs": 65535,
+     "bytes": 704512,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_TURN_L_SHK.csv",
+      "packets": 8928,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T19:26:07.099+09:00"
+     }
+    },
+    "R_FT": {
+     "t_pc_cmd": 1796115978.417894,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115978,
+     "index": 12,
+     "secs": 65535,
+     "bytes": 704512,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_TURN_R_FT.csv",
+      "packets": 8896,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T19:21:21.128+09:00"
+     }
+    },
+    "L_FT": {
+     "t_pc_cmd": 1796115979.0731163,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115979,
+     "index": 12,
+     "secs": 65535,
+     "bytes": 704512,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_TURN_L_FT.csv",
+      "packets": 8845,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T19:22:06.673+09:00"
+     }
+    },
+    "BACK": {
+     "t_pc_cmd": 1796115979.6175346,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796115979,
+     "index": 12,
+     "secs": 65535,
+     "bytes": 704512,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_TURN_BACK.csv",
+      "packets": 8809,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T19:23:05.456+09:00"
+     }
+    }
+   },
+   "t_pc_start1": 1796115980.09833,
+   "t_pc_stop0": 1796116051.0727847,
+   "t_pc_stop1": 1796116053.393697,
+   "iso_stop": "2026-12-01T18:07:37.329+09:00"
+  },
+  {
+   "name": "STATIC_STAND",
+   "t_pc_start0": 1796116070.8179812,
+   "iso_start": "2026-12-01T18:07:50.817+09:00",
+   "per_sensor": {
+    "PELV": {
+     "t_pc_cmd": 1796116070.8179812,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796116071,
+     "index": 13,
+     "secs": 65535,
+     "bytes": 704512,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_STATIC_STAND_PELV.csv",
+      "packets": 9810,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T19:27:50.371+09:00"
+     }
+    },
+    "R_THI": {
+     "t_pc_cmd": 1796116071.7597911,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796116071,
+     "index": 13,
+     "secs": 65535,
+     "bytes": 704512,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_STATIC_STAND_R_THI.csv",
+      "packets": 9767,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T19:27:48.338+09:00"
+     }
+    },
+    "L_THI": {
+     "t_pc_cmd": 1796116072.3349679,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796116072,
+     "index": 13,
+     "secs": 65535,
+     "bytes": 704512,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_STATIC_STAND_L_THI.csv",
+      "packets": 9738,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T19:26:11.551+09:00"
+     }
+    },
+    "R_SHK": {
+     "t_pc_cmd": 1796116072.8157265,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796116073,
+     "index": 13,
+     "secs": 65535,
+     "bytes": 704512,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_STATIC_STAND_R_SHK.csv",
+      "packets": 9698,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T19:26:15.589+09:00"
+     }
+    },
+    "L_SHK": {
+     "t_pc_cmd": 1796116073.8086824,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796116073,
+     "index": 13,
+     "secs": 65535,
+     "bytes": 704512,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_STATIC_STAND_L_SHK.csv",
+      "packets": 9644,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T19:31:09.984+09:00"
+     }
+    },
+    "R_FT": {
+     "t_pc_cmd": 1796116074.2563834,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796116074,
+     "index": 13,
+     "secs": 65535,
+     "bytes": 704512,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_STATIC_STAND_R_FT.csv",
+      "packets": 9612,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T19:26:12.560+09:00"
+     }
+    },
+    "L_FT": {
+     "t_pc_cmd": 1796116074.8335543,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796116074,
+     "index": 13,
+     "secs": 65535,
+     "bytes": 704512,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_STATIC_STAND_L_FT.csv",
+      "packets": 9579,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T19:27:00.988+09:00"
+     }
+    },
+    "BACK": {
+     "t_pc_cmd": 1796116075.3766105,
+     "ok": true,
+     "ack": "In recording state",
+     "start_utc": 1796116075,
+     "index": 13,
+     "secs": 65535,
+     "bytes": 704512,
+     "export": {
+      "path": "data/live/1201/dot\\1201_S02_STATIC_STAND_BACK.csv",
+      "packets": 9544,
+      "done": true,
+      "via": "ble",
+      "iso": "2026-12-01T19:27:58.438+09:00"
+     }
+    }
+   },
+   "t_pc_start1": 1796116075.8890762,
+   "t_pc_stop0": 1796116152.8217864,
+   "t_pc_stop1": 1796116155.2716007,
+   "iso_stop": "2026-12-01T18:09:19.241+09:00"
+  }
+ ],
+ "synced": false,
+ "events": [
+  {
+   "t_pc": 1796115186.7655408,
+   "iso": "2026-12-01T17:53:06.765+09:00",
+   "what": "connect",
+   "n": 8
+  },
+  {
+   "t_pc": 1796115262.4350893,
+   "iso": "2026-12-01T17:54:22.435+09:00",
+   "what": "magcheck",
+   "secs": 15,
+   "result": {
+    "PELV": {
+     "n": 908,
+     "median": 1.3584582866151573,
+     "max_dev_1s": 0.0007035218188882197,
+     "pct_over_0.2": 0.0,
+     "pass": true
+    },
+    "R_THI": {
+     "n": 913,
+     "median": 2.2502602850512927,
+     "max_dev_1s": 0.0023159137113411,
+     "pct_over_0.2": 0.0,
+     "pass": true
+    },
+    "L_THI": {
+     "n": 922,
+     "median": 2.4952045701583443,
+     "max_dev_1s": 0.0023562350476566962,
+     "pct_over_0.2": 0.0,
+     "pass": true
+    },
+    "R_SHK": {
+     "n": 921,
+     "median": 2.8536503085728926,
+     "max_dev_1s": 0.002819142255663376,
+     "pct_over_0.2": 0.0,
+     "pass": true
+    },
+    "L_SHK": {
+     "n": 922,
+     "median": 3.6173283197333292,
+     "max_dev_1s": 0.0032913633529911834,
+     "pct_over_0.2": 0.0,
+     "pass": true
+    },
+    "R_FT": {
+     "n": 920,
+     "median": 2.750026225918647,
+     "max_dev_1s": 0.002116217297473799,
+     "pct_over_0.2": 0.0,
+     "pass": true
+    },
+    "L_FT": {
+     "n": 863,
+     "median": 3.6906150979241104,
+     "max_dev_1s": 0.0015370533286209742,
+     "pct_over_0.2": 0.0,
+     "pass": true
+    },
+    "BACK": {
+     "n": 922,
+     "median": 0.9679169303071518,
+     "max_dev_1s": 0.000843867286308364,
+     "pct_over_0.2": 0.0,
+     "pass": true
+    }
+   }
+  },
+  {
+   "t_pc": 1796115314.1136005,
+   "iso": "2026-12-01T17:55:14.113+09:00",
+   "what": "sync_ok",
+   "root": "PELV"
+  },
+  {
+   "t_pc": 1796115331.7297456,
+   "iso": "2026-12-01T17:55:31.729+09:00",
+   "what": "start",
+   "cond": "TABLE",
+   "n_ok": 8
+  },
+  {
+   "t_pc": 1796115400.1973274,
+   "iso": "2026-12-01T17:56:40.197+09:00",
+   "what": "stop",
+   "cond": "TABLE",
+   "secs": 69.90410351753235
+  },
+  {
+   "t_pc": 1796115498.0605974,
+   "iso": "2026-12-01T17:58:18.060+09:00",
+   "what": "start",
+   "cond": "WALK_SLOW",
+   "n_ok": 8
+  },
+  {
+   "t_pc": 1796115538.0217316,
+   "iso": "2026-12-01T17:58:58.021+09:00",
+   "what": "stop",
+   "cond": "WALK_SLOW",
+   "secs": 42.01110816001892
+  },
+  {
+   "t_pc": 1796115602.8760645,
+   "iso": "2026-12-01T18:00:02.876+09:00",
+   "what": "start",
+   "cond": "WALK_SLOW",
+   "n_ok": 8
+  },
+  {
+   "t_pc": 1796115759.292561,
+   "iso": "2026-12-01T18:02:39.292+09:00",
+   "what": "stop",
+   "cond": "WALK_SLOW",
+   "secs": 157.37440419197083
+  },
+  {
+   "t_pc": 1796115781.711374,
+   "iso": "2026-12-01T18:03:01.711+09:00",
+   "what": "start",
+   "cond": "WALK_FAST",
+   "n_ok": 8
+  },
+  {
+   "t_pc": 1796115947.7915602,
+   "iso": "2026-12-01T18:05:47.791+09:00",
+   "what": "stop",
+   "cond": "WALK_FAST",
+   "secs": 166.9172716140747
+  },
+  {
+   "t_pc": 1796115983.1385088,
+   "iso": "2026-12-01T18:06:23.138+09:00",
+   "what": "start",
+   "cond": "TURN",
+   "n_ok": 8
+  },
+  {
+   "t_pc": 1796116057.329304,
+   "iso": "2026-12-01T18:07:37.329+09:00",
+   "what": "stop",
+   "cond": "TURN",
+   "secs": 75.75861692428589
+  },
+  {
+   "t_pc": 1796116079.0117972,
+   "iso": "2026-12-01T18:07:59.011+09:00",
+   "what": "start",
+   "cond": "STATIC_STAND",
+   "n_ok": 8
+  },
+  {
+   "t_pc": 1796116159.2419095,
+   "iso": "2026-12-01T18:09:19.241+09:00",
+   "what": "stop",
+   "cond": "STATIC_STAND",
+   "secs": 82.00380516052246
+  },
+  {
+   "t_pc": 1796116163.9176176,
+   "iso": "2026-12-01T18:09:23.917+09:00",
+   "what": "sync_stop"
+  }
+ ]
+}
