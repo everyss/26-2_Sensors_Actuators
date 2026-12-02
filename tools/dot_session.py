@@ -109,12 +109,22 @@ def walking_bout(w, fs):
 
 def foot_events(t_foot_us, gyr_foot, w_shank_on_foot_t, fs, trim=3):
     """발 센서 시상면 각속도로 HS/TO 참값. 축 = 분산 최대, 부호 = 정강이 각속도와 양의 상관.
-    규칙은 정강이와 같다(mid-swing 뒤 첫 극소 = HS, 앞 극소 = TO). 발의 HS 스파이크가 날카로워 시점이 분명하다."""
+    HS = 스윙 뒤 0 교차, TO = 스윙 앞 극소(밀기 최대)."""
     k = int(np.argmax(gyr_foot.std(axis=0)))
     wf = gyr_foot[:, k]
     if np.corrcoef(wf, w_shank_on_foot_t)[0, 1] < 0:
         wf = -wf
     ev = F.detect_events(wf, fs, hs_win=(0.02, 0.35), to_win=(0.03, 0.45))
+    # HS = 스윙 피크 뒤 발 각속도가 처음 0 아래로 내려가는 순간 (선형 보간).
+    # S03 영상(240 fps)으로 검증된 정의: 발 IMU − 영상 HS = +17 ± 4 ms (study/results/_final/REPORT.md §4)
+    hs_idx = []
+    for m in ev["ms"].astype(int):
+        j = m
+        while j < len(wf) - 1 and wf[j] > 0:
+            j += 1
+        if j < len(wf) - 1 and j - m < int(0.5 * fs):
+            hs_idx.append(j - 1 + wf[j - 1] / (wf[j - 1] - wf[j]))
+    ev["hs"] = np.array(hs_idx)
     hs = t_foot_us[0] + ev["hs"] / fs * 1e6
     to = t_foot_us[0] + ev["to"] / fs * 1e6
     ms = ev["ms"]
@@ -124,7 +134,7 @@ def foot_events(t_foot_us, gyr_foot, w_shank_on_foot_t, fs, trim=3):
     return hs, to, k, wf
 
 
-def cmd_prepare(idx, outdir, conds=("WALK_SLOW", "WALK_SLOW_2", "WALK_FAST")):
+def cmd_prepare(idx, outdir, conds=("WALK_SLOW", "WALK_SLOW_2", "WALK_NORM", "WALK_FAST")):
     # TURN(제자리 방향 전환)은 시상면 보행이 아니고, S02 WALK_SLOW_1은 40 s로 중단된 시도라 제외
     os.makedirs(outdir, exist_ok=True)
     made = []

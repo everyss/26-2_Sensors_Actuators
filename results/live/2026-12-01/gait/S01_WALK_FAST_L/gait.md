@@ -2,47 +2,47 @@
 - 참값: 같은 쪽 발 센서 HS/TO (같은 시계, 정강이와 일정한 시차는 제거)
 - 사후 수준 판정: HS 지터 ≤ 사후 지터 × 1.10 + 1 ms, 그리고 파형 RMSE(사후 기준 대비) ≤ 원신호 RMSE × 0.30  (= 원신호가 사후 결과와 다른 정도를 70% 이상 줄임)
 - 실효 지연은 사후(영위상) 대비 값이라 음수가 될 수 있음 (충격 파형을 덜 평활하면 극소가 더 일찍 잡힘)
-- 참값 치우침(사후 기준 대비 중앙값, 제거 후 비교) HS / TO (ms): S01_WALK_FAST_L.csv +22 / -54
+- 참값 치우침(사후 기준 대비 중앙값, 제거 후 비교) HS / TO (ms): S01_WALK_FAST_L.csv +60 / -54
 
 | 계열 | 시점 | 설정 | 실효 지연 (ms) | HS 지터 SD vs 참값 (ms) | HS 차이 SD vs 사후 (ms) | TO 오차 평균±SD (ms) | 파형 지연 D (ms) | 파형 RMSE (deg/s) | 사후 수준 |
 |---|---|---|---:|---:|---:|---:|---:|---:|:---:|
-| raw | raw | raw | +3.9 | 17.5 | 3.6 | +2.6 ± 15.9 | 0.0 | 5.02 |  |
-| Butterworth | causal | BW causal fc=10 | +23.7 | 16.4 | 1.2 | +19.8 ± 13.4 | 23.3 | 3.40 |  |
-| Butterworth | fixed-lag | FIR fixed-lag d=1 | +11.9 | 17.5 | 3.5 | +10.8 ± 15.6 | 8.3 | 4.66 |  |
-| Butterworth | fixed-lag | FIR fixed-lag d=2 | +18.9 | 17.1 | 2.8 | +16.5 ± 15.3 | 16.7 | 3.26 |  |
-| Butterworth | fixed-lag | FIR fixed-lag d=3 | +26.4 | 16.8 | 2.2 | +23.2 ± 14.2 | 25.0 | 2.12 |  |
-| Butterworth | fixed-lag | FIR fixed-lag d=4 | +34.4 | 16.5 | 1.5 | +30.3 ± 13.1 | 33.3 | 1.59 |  |
-| Butterworth | fixed-lag | FIR fixed-lag d=6 | +51.7 | 15.8 | 0.6 | +45.0 ± 11.6 | 50.0 | 2.39 |  |
-| Butterworth | fixed-lag | FIR fixed-lag d=8 | +69.7 | 15.8 | 4.7 | +61.2 ± 10.9 | 66.7 | 2.94 |  |
-| Butterworth | fixed-lag | FIR fixed-lag d=10 | +87.3 | 16.9 | 7.0 | +78.4 ± 10.2 | 83.3 | 2.73 |  |
-| Butterworth | fixed-lag | FIR fixed-lag d=12 | +103.9 | 16.8 | 7.1 | +96.1 ± 9.7 | 100.0 | 2.32 |  |
-| Butterworth | offline | BW zero-phase | +0.0 | 15.9 | 0.0 | -0.2 ± 10.7 | 0.0 | 0.00 | O |
-| 1euro | causal | 1€ causal | +7.1 | 17.4 | 3.4 | +11.6 ± 12.8 | 5.6 | 6.00 |  |
-| 1euro | fixed-lag | 1€ fwd-bwd lag d=1 | +10.4 | 17.3 | 3.2 | +10.6 ± 13.7 | 8.6 | 3.47 |  |
-| 1euro | fixed-lag | 1€ fwd-bwd lag d=2 | +19.0 | 17.3 | 3.1 | +15.6 ± 12.4 | 16.5 | 3.01 |  |
-| 1euro | fixed-lag | 1€ fwd-bwd lag d=3 | +27.9 | 17.3 | 3.2 | +20.7 ± 12.5 | 24.8 | 3.03 |  |
-| 1euro | fixed-lag | 1€ fwd-bwd lag d=4 | +36.1 | 17.3 | 3.1 | +28.9 ± 13.8 | 33.2 | 3.07 |  |
-| 1euro | fixed-lag | 1€ fwd-bwd lag d=6 | +52.6 | 17.2 | 3.0 | +49.1 ± 15.1 | 49.9 | 3.04 |  |
-| 1euro | fixed-lag | 1€ fwd-bwd lag d=8 | +69.4 | 17.2 | 3.0 | +66.6 ± 14.4 | 66.6 | 3.02 |  |
-| 1euro | fixed-lag | 1€ fwd-bwd lag d=10 | +86.0 | 17.2 | 3.0 | +83.0 ± 14.3 | 83.3 | 3.01 |  |
-| 1euro | fixed-lag | 1€ fwd-bwd lag d=12 | +102.7 | 17.2 | 3.0 | +99.6 ± 14.4 | 100.0 | 3.00 |  |
-| 1euro | offline | 1€ fwd-bwd | +2.7 | 17.2 | 3.0 | -0.3 ± 14.4 | 0.0 | 3.00 |  |
-| Kalman | causal | KF | +6.0 | 17.3 | 3.2 | +2.6 ± 16.2 | 0.0 | 6.06 |  |
-| Kalman | fixed-lag | KF fixed-lag d=1 | +10.5 | 17.0 | 2.6 | +8.2 ± 15.2 | 8.6 | 2.55 |  |
-| Kalman | fixed-lag | KF fixed-lag d=2 | +17.6 | 16.5 | 1.6 | +14.8 ± 13.6 | 16.8 | 1.20 | O |
-| Kalman | fixed-lag | KF fixed-lag d=3 | +26.4 | 16.4 | 1.2 | +22.5 ± 13.2 | 25.2 | 1.17 | O |
-| Kalman | fixed-lag | KF fixed-lag d=4 | +33.9 | 16.3 | 1.2 | +31.4 ± 13.2 | 33.5 | 1.06 | O |
-| Kalman | fixed-lag | KF fixed-lag d=6 | +49.6 | 16.0 | 0.2 | +50.3 ± 11.6 | 50.0 | 0.43 | O |
-| Kalman | fixed-lag | KF fixed-lag d=8 | +66.9 | 16.0 | 0.2 | +66.5 ± 10.9 | 66.7 | 0.13 | O |
-| Kalman | fixed-lag | KF fixed-lag d=10 | +83.6 | 16.0 | 0.2 | +82.8 ± 10.9 | 83.3 | 0.15 | O |
-| Kalman | fixed-lag | KF fixed-lag d=12 | +100.3 | 16.0 | 0.2 | +99.5 ± 10.8 | 100.0 | 0.14 | O |
-| Kalman | offline | RTS | +0.3 | 16.0 | 0.2 | -0.6 ± 10.8 | 0.0 | 0.14 | O |
+| raw | raw | raw | +4.2 | 7.6 | 3.0 | +8.5 ± 5.6 | 0.0 | 5.02 |  |
+| Butterworth | causal | BW causal fc=10 | +23.4 | 6.7 | 1.1 | +22.1 ± 7.5 | 23.3 | 3.40 |  |
+| Butterworth | fixed-lag | FIR fixed-lag d=1 | +12.3 | 7.7 | 2.8 | +16.0 ± 5.9 | 8.3 | 4.66 |  |
+| Butterworth | fixed-lag | FIR fixed-lag d=2 | +19.1 | 7.5 | 2.3 | +21.1 ± 8.1 | 16.7 | 3.26 |  |
+| Butterworth | fixed-lag | FIR fixed-lag d=3 | +26.4 | 7.5 | 1.8 | +26.6 ± 7.5 | 25.0 | 2.12 |  |
+| Butterworth | fixed-lag | FIR fixed-lag d=4 | +34.3 | 7.1 | 1.3 | +31.8 ± 7.7 | 33.3 | 1.59 |  |
+| Butterworth | fixed-lag | FIR fixed-lag d=6 | +51.7 | 6.5 | 0.2 | +45.3 ± 7.1 | 50.0 | 2.39 |  |
+| Butterworth | fixed-lag | FIR fixed-lag d=8 | +69.6 | 6.2 | 1.1 | +61.1 ± 6.8 | 66.7 | 2.94 |  |
+| Butterworth | fixed-lag | FIR fixed-lag d=10 | +86.7 | 5.9 | 1.9 | +78.0 ± 5.7 | 83.3 | 2.73 |  |
+| Butterworth | fixed-lag | FIR fixed-lag d=12 | +103.0 | 6.2 | 2.6 | +95.6 ± 5.0 | 100.0 | 2.32 |  |
+| Butterworth | offline | BW zero-phase | +0.0 | 6.3 | 0.0 | +0.0 ± 5.2 | 0.0 | 0.00 | O |
+| 1euro | causal | 1€ causal | +7.3 | 8.0 | 2.8 | +13.8 ± 4.8 | 5.6 | 6.00 |  |
+| 1euro | fixed-lag | 1€ fwd-bwd lag d=1 | +10.8 | 7.8 | 2.7 | +13.6 ± 5.2 | 8.6 | 3.47 |  |
+| 1euro | fixed-lag | 1€ fwd-bwd lag d=2 | +19.4 | 7.1 | 2.5 | +17.4 ± 6.2 | 16.5 | 3.01 |  |
+| 1euro | fixed-lag | 1€ fwd-bwd lag d=3 | +28.2 | 7.5 | 2.6 | +20.1 ± 10.3 | 24.8 | 3.03 |  |
+| 1euro | fixed-lag | 1€ fwd-bwd lag d=4 | +36.4 | 7.5 | 2.5 | +26.9 ± 14.2 | 33.2 | 3.07 |  |
+| 1euro | fixed-lag | 1€ fwd-bwd lag d=6 | +52.9 | 7.3 | 2.3 | +53.8 ± 8.4 | 49.9 | 3.04 |  |
+| 1euro | fixed-lag | 1€ fwd-bwd lag d=8 | +69.7 | 7.3 | 2.4 | +70.6 ± 7.6 | 66.6 | 3.02 |  |
+| 1euro | fixed-lag | 1€ fwd-bwd lag d=10 | +86.3 | 7.3 | 2.4 | +87.0 ± 8.2 | 83.3 | 3.01 |  |
+| 1euro | fixed-lag | 1€ fwd-bwd lag d=12 | +103.0 | 7.3 | 2.4 | +103.7 ± 8.1 | 100.0 | 3.00 |  |
+| 1euro | offline | 1€ fwd-bwd | +3.0 | 7.3 | 2.4 | +3.8 ± 8.1 | 0.0 | 3.00 |  |
+| Kalman | causal | KF | +6.5 | 8.0 | 2.7 | +8.8 ± 8.1 | 0.0 | 6.06 |  |
+| Kalman | fixed-lag | KF fixed-lag d=1 | +10.4 | 7.3 | 2.1 | +12.6 ± 7.2 | 8.6 | 2.55 |  |
+| Kalman | fixed-lag | KF fixed-lag d=2 | +17.4 | 6.8 | 1.4 | +17.2 ± 7.4 | 16.8 | 1.20 | O |
+| Kalman | fixed-lag | KF fixed-lag d=3 | +26.2 | 7.1 | 1.1 | +24.0 ± 7.6 | 25.2 | 1.17 | O |
+| Kalman | fixed-lag | KF fixed-lag d=4 | +33.8 | 6.8 | 1.2 | +33.2 ± 7.7 | 33.5 | 1.06 | O |
+| Kalman | fixed-lag | KF fixed-lag d=6 | +49.6 | 6.1 | 0.1 | +51.0 ± 6.0 | 50.0 | 0.43 | O |
+| Kalman | fixed-lag | KF fixed-lag d=8 | +66.8 | 6.1 | 0.1 | +67.0 ± 5.5 | 66.7 | 0.13 | O |
+| Kalman | fixed-lag | KF fixed-lag d=10 | +83.5 | 6.1 | 0.1 | +83.1 ± 5.6 | 83.3 | 0.15 | O |
+| Kalman | fixed-lag | KF fixed-lag d=12 | +100.2 | 6.1 | 0.1 | +99.7 ± 5.5 | 100.0 | 0.14 | O |
+| Kalman | offline | RTS | +0.2 | 6.1 | 0.1 | -0.4 ± 5.6 | 0.0 | 0.14 | O |
 
 ## 최소 지연 d* (계열별, 실시간 중 '사후 수준'을 처음 만족하는 설정)
 
 - Butterworth: 조건 만족 설정 없음
 - 1euro: 조건 만족 설정 없음
-- Kalman: **17.6 ms** (KF fixed-lag d=2)
+- Kalman: **17.4 ms** (KF fixed-lag d=2)
 
 ## 통계 (보폭별 HS 시점 오차, 같은 보폭끼리 대응)
 

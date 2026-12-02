@@ -9,7 +9,7 @@
 gait 분석의 기준
   - 실시간 출력의 '실효 지연' = HS 시점 오차 평균 − 사후(영위상) 필터의 HS 시점 오차 평균
     (참값에 서보 지연이나 영상 판정 기준 같은 일정한 치우침이 있어도 빼고 나면 필터 몫만 남는다)
-  - 정밀도 = HS 시점 오차의 표준편차(지터)
+  - 정밀도 = HS 시점 오차의 강건 표준편차(지터, 1.4826×MAD) — 실효 지연·오차 평균은 중앙값
   - 파형 오차 = 지연 보정 후 사후 기준 신호와의 RMSE
   - '사후 수준' 판정: 지터 ≤ 사후 지터 × (1+tol) + 1 ms 이고 파형 오차 ≤ 원신호의 파형 오차 × wtol
     → 이를 만족하는 가장 작은 지연 = d*
@@ -183,10 +183,10 @@ def cmd_gait(files, out, video=None, fc=10.0, d_list=None, kf_r=1.0, tol=0.10, w
             to_err = _aligned_err(ev["to"] / fs, to_true + b_to)
             D, rmse, _ = F.delay_and_rmse(r["y"], ref, fs)
             per.setdefault(r["name"], []).append(dict(
-                family=r["family"], timing=r["timing"], d=r["d"], hs_mean=np.nanmean(err) * 1000,
-                hs_sd=np.nanstd(err) * 1000, to_mean=np.nanmean(to_err) * 1000, to_sd=np.nanstd(to_err) * 1000,
+                family=r["family"], timing=r["timing"], d=r["d"], hs_mean=np.nanmedian(err) * 1000,
+                hs_sd=_rsd(err) * 1000, to_mean=np.nanmedian(to_err) * 1000, to_sd=_rsd(to_err) * 1000,
                 D=D, rmse=rmse, ref_rms=ref_rms, n=int(np.isfinite(err).sum()), n_true=len(hs_true),
-                vsoff_sd=float(np.std(dref) * 1000) if len(dref) > 3 else np.nan))
+                vsoff_sd=_rsd(dref) * 1000))
             stride_err.setdefault(r["name"], []).append(err * 1000)
         if example is None:
             example = (d["t"], res, hs_true, fs, os.path.basename(path))
@@ -291,6 +291,12 @@ def cmd_gait(files, out, video=None, fc=10.0, d_list=None, kf_r=1.0, tol=0.10, w
         ax.set(xlabel="시간 (s)", ylabel="정강이 각속도 (deg/s)", title=f"한 보폭 (파일 {fname})")
         ax.legend(fontsize=7); fig.tight_layout(); fig.savefig(os.path.join(out, "stride_example.png")); plt.close(fig)
     print("\n".join(lines))
+
+
+def _rsd(x):
+    """이상치에 강한 표준편차 (1.4826 × 중앙절대편차). 몇 보폭의 오매칭이 지터를 부풀리지 않게."""
+    x = np.asarray(x, float); x = x[np.isfinite(x)]
+    return float(1.4826 * np.median(np.abs(x - np.median(x)))) if x.size > 3 else np.nan
 
 
 def _bias(est, true, win=0.5):
