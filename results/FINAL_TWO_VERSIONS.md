@@ -24,7 +24,7 @@
 자세한 표와 그림:
 - Version A: [`A_real/REPORT_A.md`](A_real/REPORT_A.md)
 - Version B: [`B_semisynth/REPORT_B.md`](B_semisynth/REPORT_B.md)
-- 발표 자료: `slides/final_presentation_A_real.pptx`, `slides/final_presentation_B_semisynth.pptx`, 대본 `docs/04_final_script_5min.md`
+- 발표 자료: `slides/final_presentation.pptx` (두 방법을 한 발표에 통합), 대본 `docs/04_final_script_5min.md`
 
 다시 계산:
 ```bash
@@ -32,5 +32,5 @@ cd tools
 python study_A.py metrics && python study_A.py report   # Version A (약 2분)
 python study_B.py                                       # Version B (study/ 결과 종합)
 python make_slide_figs.py                               # 공통 그림
-cd ../slides && node build_final.js A <aspect.json> && node build_final.js B <aspect.json>
+python make_slide_figs2.py && cd ../slides && node build_merged.js <aspect2.json>
 ```

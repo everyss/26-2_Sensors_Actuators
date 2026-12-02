@@ -205,3 +205,59 @@ axs[1].text(1, 63, "41 % 감소", ha="center", fontsize=16, weight="bold", color
 fig.tight_layout()
 save(fig, "G7_prefilter.png")
 print("done")
+
+
+# ----------------------------------------------------------------- G9 (합본) 두 가지 비교 방법 (뒤꿈치 닿는 순간 근처 확대)
+fig, axs = plt.subplots(1, 2, figsize=(13, 4.8))
+m = (t > c - 0.12) & (t < c + 0.16)
+a = axs[0]
+a.plot(t[m] - c, off[m], color=C_OFF, lw=3.2, label="기준 = 녹화 후 결과")
+a.plot(t[m] - c, bw_rt[m], color=C_BW, lw=2.4, label="실시간 Butterworth")
+a.plot(t[m] - c, kf_fl[m], "--", color=C_KF, lw=2.6, label="고정지연 칼만 (17 ms 기다림)")
+e0 = hs_of(off); ys = [-150, -168]
+for y_, col, lab, yv in ((bw_rt, C_BW, "실시간 Butterworth", ys[0]), (kf_fl, C_KF, "고정지연 칼만", ys[1])):
+    e = hs_of(y_)
+    a.plot(e - c, np.interp(e, t, y_), "o", ms=11, color=col, mec="white", mew=2, zorder=5)
+    a.annotate("", xy=(e - c, yv), xytext=(e0 - c, yv), arrowprops=dict(arrowstyle="->", color=col, lw=2.2))
+    a.text(e - c + 0.005, yv, f"{1000 * (e - e0):.0f} ms 늦음", color=col, fontsize=13, weight="bold", va="center")
+a.plot(e0 - c, np.interp(e0, t, off), "o", ms=11, color=C_OFF, mec="white", mew=2, zorder=5)
+a.axvline(e0 - c, color="#999", lw=1, ls=":")
+a.set_ylim(-180, 80)
+a.set_title("방법 ①  측정한 신호 그대로\n기준 = 녹화 후 결과 → 얼마나 늦고, 모양이 얼마나 다른가", fontsize=14)
+a.set_ylabel("정강이 회전 속도 (도/초)")
+mm2 = (t > c - 0.12) & (t < c + 0.16); tt2 = t[mm2] - c
+rng2 = np.random.default_rng(3)
+noisy2 = off[mm2] + 5 * rng2.standard_normal(mm2.sum()) + \
+    80 * np.exp(-np.clip(tt2 - 0.0, 0, None) / 0.03) * np.sin(2 * np.pi * 30 * np.clip(tt2, 0, None)) * (tt2 > 0)
+xs2 = off.copy(); xs2[mm2] = noisy2
+kfn2 = F.kalman_family(xs2, fs, q, 1.0, (2,))[2]
+kfn2s = np.concatenate([kfn2[2:], [np.nan, np.nan]])[mm2]
+b = axs[1]
+b.plot(tt2, noisy2, color=C_RAW, lw=1.8, label="일부러 잡음 · 착지 충격을 넣은 신호")
+b.plot(tt2, off[mm2], color=C_OFF, lw=3.2, label="기준 = 잡음 넣기 전 정답")
+b.plot(tt2, kfn2s, "--", color=C_KF, lw=2.6, label="고정지연 칼만 결과 (늦어진 만큼 당김)")
+b.set_title("방법 ②  일부러 잡음을 넣고\n기준 = 잡음 넣기 전 정답 → 필터가 정답을 되찾나", fontsize=14)
+for ax in axs:
+    ax.set_xlabel("시간 (초, 0 = 발 센서가 알려 준 뒤꿈치 닿는 순간)"); ax.grid(alpha=.25)
+    ax.legend(fontsize=11.5, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.22))
+save(fig, "G9_two_methods.png")
+
+# ----------------------------------------------------------------- G8 (합본) 두 결과 나란히
+fig, axs = plt.subplots(1, 2, figsize=(13, 5.0))
+for ax, cv, thr, ylo, title, ylab, fr in ((axs[0], cvA, thrA, 0, "방법 ①  측정한 신호 그대로", "녹화 후 결과와의 모양 차이 (도/초)", 0.45),
+                                     (axs[1], cvB, thrB, 3.0, "방법 ②  일부러 잡음을 넣고 (중간 세기)", "정답과의 차이 (도/초)", 0.04)):
+    ax.axhspan(ylo, thr, color="#2e8b57", alpha=.09); ax.axhline(thr, color="#2e8b57", lw=1.2, ls="--")
+    ax.text(102, ylo + (thr - ylo) * fr, "녹화 후만큼\n정확한 영역", color="#2e8b57", fontsize=13, ha="right", weight="bold")
+    for name, (rt, fl, col) in cv.items():
+        ax.plot(fl[:, 0], fl[:, 1], "s-", color=col, lw=2.4, ms=7, label=f"{name}: 조금 기다리는 방식 (기다림을 늘려 가며)")
+        ax.plot(*rt, "o", color=col, ms=13, mfc="white", mew=3, label=f"{name}: 실시간")
+    ax.set(xlabel="늦어지는 시간 (ms)", ylabel=ylab + "\n", xlim=(-3, 105), title=title)
+    ax.set_ylim(ylo, None); ax.grid(alpha=.25)
+axs[0].annotate("칼만 19 ms", xy=tuple(kf2), xytext=(32, 2.6), fontsize=15, color=C_KF, weight="bold", arrowprops=dict(arrowstyle="->", color=C_KF, lw=2.2))
+axs[1].annotate("칼만 9 ms", xy=tuple(k1), xytext=(30, 4.9), fontsize=15, color=C_KF, weight="bold", arrowprops=dict(arrowstyle="->", color=C_KF, lw=2.2))
+axs[1].set_ylim(3.0, 6.4)
+h, l = axs[0].get_legend_handles_labels()
+fig.legend(h, l, loc="lower center", ncol=3, fontsize=11.5, frameon=False, bbox_to_anchor=(0.5, -0.1))
+fig.tight_layout(rect=(0, 0.06, 1, 1))
+save(fig, "G8_results_both.png")
+print("merged figs done")
