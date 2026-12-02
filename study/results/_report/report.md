@@ -1,0 +1,76 @@
+# 필터 비교 보고 (1 개 결과 폴더)
+
+기준 = Xsens 센서 안 필터. 값 = 평균 ± SD.
+
+## 자세 오차 (deg)
+
+| condition | filter | tilt_rmse | heading_rmse | att_rmse | heading_drift_deg_min |
+|---|---|---|---|---|---|
+| WITHOUTEXO | GYRO | 26.12 ± 19.66 | 35.29 ± 38.78 | 43.86 ± 38.36 | 6.63 ± 64.22 |
+| WITHOUTEXO | CF6 | 2.94 ± 1.75 | 33.47 ± 35.82 | 34.17 ± 35.24 | 34.99 ± 53.67 |
+| WITHOUTEXO | CF9 | 2.94 ± 1.75 | 9.93 ± 18.63 | 11.10 ± 18.22 | 1.96 ± 2.55 |
+| WITHOUTEXO | MAHONY6 | 2.79 ± 1.60 | 33.53 ± 35.80 | 34.14 ± 35.29 | 35.09 ± 53.65 |
+| WITHOUTEXO | MAHONY9 | 3.05 ± 1.77 | 11.95 ± 24.66 | 13.08 ± 24.28 | 13.53 ± 32.77 |
+| WITHOUTEXO | MADGWICK6 | 1.93 ± 0.52 | 33.39 ± 35.74 | 33.55 ± 35.62 | 34.90 ± 53.53 |
+| WITHOUTEXO | MADGWICK9 | 2.15 ± 0.50 | 10.63 ± 19.80 | 11.21 ± 19.57 | 13.33 ± 29.92 |
+| WITHOUTEXO | EKF6 | 4.00 ± 3.40 | 33.29 ± 35.25 | 34.05 ± 34.76 | 34.77 ± 53.06 |
+| WITHOUTEXO | EKF9 | 3.46 ± 2.81 | 14.84 ± 25.25 | 15.98 ± 24.86 | 15.66 ± 33.38 |
+
+## 관절각 (deg)
+
+| condition | joint | filter | rmse | rom_err | r |
+|---|---|---|---|---|---|
+| WITHOUTEXO | L_ANKLE | GYRO | 4.59 | 2.34 | 0.93 |
+| WITHOUTEXO | L_ANKLE | CF6 | 4.63 | -1.65 | 0.81 |
+| WITHOUTEXO | L_ANKLE | CF9 | 5.26 | -0.70 | 0.81 |
+| WITHOUTEXO | L_ANKLE | MAHONY6 | 4.29 | -1.65 | 0.84 |
+| WITHOUTEXO | L_ANKLE | MAHONY9 | 5.65 | -0.17 | 0.83 |
+| WITHOUTEXO | L_ANKLE | MADGWICK6 | 2.24 | -2.01 | 0.96 |
+| WITHOUTEXO | L_ANKLE | MADGWICK9 | 2.45 | -0.65 | 0.95 |
+| WITHOUTEXO | L_ANKLE | EKF6 | 2.77 | -1.09 | 0.96 |
+| WITHOUTEXO | L_ANKLE | EKF9 | 2.75 | -0.30 | 0.96 |
+| WITHOUTEXO | L_HIP | GYRO | 46.62 | 48.33 | 0.37 |
+| WITHOUTEXO | L_HIP | CF6 | 7.71 | -5.07 | 0.87 |
+| WITHOUTEXO | L_HIP | CF9 | 5.31 | 9.03 | 0.91 |
+| WITHOUTEXO | L_HIP | MAHONY6 | 7.76 | -4.84 | 0.87 |
+| WITHOUTEXO | L_HIP | MAHONY9 | 6.66 | -3.66 | 0.92 |
+| WITHOUTEXO | L_HIP | MADGWICK6 | 8.62 | -2.65 | 0.86 |
+| WITHOUTEXO | L_HIP | MADGWICK9 | 6.40 | -1.25 | 0.93 |
+| WITHOUTEXO | L_HIP | EKF6 | 10.02 | -0.31 | 0.88 |
+| WITHOUTEXO | L_HIP | EKF9 | 9.36 | -0.73 | 0.91 |
+| WITHOUTEXO | L_KNEE | GYRO | 9.05 | 3.68 | 0.98 |
+| WITHOUTEXO | L_KNEE | CF6 | 2.61 | -1.67 | 1.00 |
+| WITHOUTEXO | L_KNEE | CF9 | 2.09 | -1.20 | 1.00 |
+| WITHOUTEXO | L_KNEE | MAHONY6 | 2.43 | -1.13 | 1.00 |
+| WITHOUTEXO | L_KNEE | MAHONY9 | 1.78 | -0.54 | 1.00 |
+| WITHOUTEXO | L_KNEE | MADGWICK6 | 1.49 | -1.55 | 1.00 |
+| WITHOUTEXO | L_KNEE | MADGWICK9 | 1.05 | -1.02 | 1.00 |
+| WITHOUTEXO | L_KNEE | EKF6 | 2.73 | -0.58 | 1.00 |
+| WITHOUTEXO | L_KNEE | EKF9 | 2.07 | -0.03 | 1.00 |
+| WITHOUTEXO | R_ANKLE | GYRO | 24.39 | 52.75 | 0.84 |
+| WITHOUTEXO | R_ANKLE | CF6 | 10.32 | 48.76 | 0.96 |
+| WITHOUTEXO | R_ANKLE | CF9 | 2.39 | -2.29 | 0.98 |
+| WITHOUTEXO | R_ANKLE | MAHONY6 | 10.76 | 50.54 | 0.96 |
+| WITHOUTEXO | R_ANKLE | MAHONY9 | 2.21 | -2.61 | 0.98 |
+| WITHOUTEXO | R_ANKLE | MADGWICK6 | 10.93 | 52.01 | 0.97 |
+| WITHOUTEXO | R_ANKLE | MADGWICK9 | 1.63 | -3.31 | 0.99 |
+| WITHOUTEXO | R_ANKLE | EKF6 | 13.03 | 52.08 | 0.96 |
+| WITHOUTEXO | R_ANKLE | EKF9 | 4.01 | 10.85 | 0.99 |
+| WITHOUTEXO | R_HIP | GYRO | 24.94 | 19.69 | 0.68 |
+| WITHOUTEXO | R_HIP | CF6 | 3.63 | -0.67 | 0.95 |
+| WITHOUTEXO | R_HIP | CF9 | 3.72 | 6.93 | 0.94 |
+| WITHOUTEXO | R_HIP | MAHONY6 | 3.65 | -0.43 | 0.95 |
+| WITHOUTEXO | R_HIP | MAHONY9 | 5.69 | 0.66 | 0.90 |
+| WITHOUTEXO | R_HIP | MADGWICK6 | 3.66 | -0.72 | 0.96 |
+| WITHOUTEXO | R_HIP | MADGWICK9 | 4.98 | 1.06 | 0.92 |
+| WITHOUTEXO | R_HIP | EKF6 | 6.44 | 1.19 | 0.96 |
+| WITHOUTEXO | R_HIP | EKF9 | 7.66 | 1.77 | 0.93 |
+| WITHOUTEXO | R_KNEE | GYRO | 15.13 | 11.22 | 0.92 |
+| WITHOUTEXO | R_KNEE | CF6 | 1.92 | -2.47 | 1.00 |
+| WITHOUTEXO | R_KNEE | CF9 | 2.46 | -2.85 | 1.00 |
+| WITHOUTEXO | R_KNEE | MAHONY6 | 1.85 | -1.85 | 1.00 |
+| WITHOUTEXO | R_KNEE | MAHONY9 | 2.69 | -2.55 | 1.00 |
+| WITHOUTEXO | R_KNEE | MADGWICK6 | 2.02 | -1.01 | 1.00 |
+| WITHOUTEXO | R_KNEE | MADGWICK9 | 2.77 | -1.49 | 1.00 |
+| WITHOUTEXO | R_KNEE | EKF6 | 1.80 | 0.17 | 1.00 |
+| WITHOUTEXO | R_KNEE | EKF9 | 2.68 | -0.27 | 1.00 |

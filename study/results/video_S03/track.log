@@ -1,0 +1,20 @@
+[rawvideo @ 0000021607c6ec80] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 15416 >= 15416
+[rawvideo @ 0000021607c6ec80] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 15427 >= 15427
+[rawvideo @ 0000021607c6ec80] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 26059 >= 26059
+[rawvideo @ 0000021607c6ec80] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 36674 >= 36674
+프레임 45131 개, 0.000 ~ 191.455 s, 평균 235.7 fps
+  0 / 45131
+  5000 / 45131
+  10000 / 45131
+  15000 / 45131
+[rawvideo @ 0000026fba1917c0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 15416 >= 15416
+[rawvideo @ 0000026fba1917c0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 15427 >= 15427
+  20000 / 45131
+  25000 / 45131
+[rawvideo @ 0000026fba1917c0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 26059 >= 26059
+  30000 / 45131
+  35000 / 45131
+[rawvideo @ 0000026fba1917c0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 36674 >= 36674
+  40000 / 45131
+  45000 / 45131
+저장: results/video_S03/track.npz  (센서 찾은 프레임 87.1 %, 신발 찾은 프레임 86.6 %)

@@ -1,0 +1,11 @@
+{
+ "_note": "자리 -> MAC. 센서 태그 이름(LF, RF, M, RS, LS, RT, LT) 기준. M = PELV 로 가정. 2026-11-30 USB/블루투스로 MAC 확인.",
+ "PELV":  "D4:22:CD:07:B0:B1",
+ "R_THI": "D4:22:CD:07:B2:5C",
+ "L_THI": "D4:22:CD:07:AF:8E",
+ "R_SHK": "D4:22:CD:07:B0:AB",
+ "L_SHK": "D4:22:CD:07:AF:7C",
+ "R_FT":  "D4:22:CD:07:AA:EE",
+ "L_FT":  "D4:22:CD:07:C1:E2",
+ "BACK":  "D4:22:CD:07:B4:DD"
+}

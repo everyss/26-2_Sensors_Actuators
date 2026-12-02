@@ -1,0 +1,45 @@
+{
+ "folder": "C:\\Users\\Owner\\Desktop\\GAIT_PHASE_DETECTION\\dataset\\data\\live\\1130\\dot",
+ "params": {
+  "CF6": {
+   "tau_acc": 2
+  },
+  "CF9": {
+   "tau_acc": 1,
+   "tau_mag": 2
+  },
+  "MAHONY6": {
+   "kp": 0.25,
+   "ki": 0.05
+  },
+  "MAHONY9": {
+   "kp": 0.5,
+   "ki": 0.05
+  },
+  "MADGWICK6": {
+   "beta": 0.05
+  },
+  "MADGWICK9": {
+   "beta": 0.2
+  },
+  "EKF6": {
+   "sigma_g": 0.05,
+   "sigma_a": 0.1
+  },
+  "EKF9": {
+   "sigma_g": 0.1,
+   "sigma_a": 0.1,
+   "sigma_m": 0.1
+  },
+  "_tuned_on": {
+   "folder": "C:\\Users\\Owner\\Desktop\\GAIT_PHASE_DETECTION\\dataset\\data\\live\\1130\\dot",
+   "only": null,
+   "metric": "auto",
+   "max_s": 60.0
+  }
+ },
+ "init_s": 1.0,
+ "bias_init": true,
+ "filters": null,
+ "time": "2026-12-01 16:32:09"
+}

@@ -12,6 +12,7 @@
 | [`firmware/rig_arduino/`](firmware/rig_arduino/rig_arduino.ino) | Arduino Uno: 서보 보행 패턴, 충격, 진동모터, 이벤트 시각(E/T 줄), 동기 LED·서보 꿈틀, 바늘 서보 2개 |
 | [`firmware/legacy_stm32_mpu6050/`](firmware/legacy_stm32_mpu6050/README.md) | (사용 안 함) 예전 STM32 + MPU-6050 센서 노드 |
 | [`tools/`](tools/) | `dot_tools.py` DOT 기록·정리·앱 CSV 가져오기 · `live_view.py --dot` 실시간 화면·바늘 · `analyze.py` 분석 · `video_events.py` 영상 참값 · `bench_sim.py` 가상 데이터 · `filters.py` 기준 구현(배치 + 실시간) |
+| [`study/`](study/README.md) | **DOT 인체 실험 전체 분석** (S01–S03, 대본 계획 + 자세 필터 확장, 영상 검증): 종합 보고서 [`study/results/_final/REPORT.md`](study/results/_final/REPORT.md) · 원자료 `data/live/2026-12-01`, `2026-12-02` |
 | [`results/sim/`](results/sim/README.md) | 가상 데이터로 돌려 본 리허설 출력 (실제 결과 아님) |
 
 ```bash

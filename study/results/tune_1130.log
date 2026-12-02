@@ -1,0 +1,10 @@
+튜닝 자료: [('1130_S08_WITHOUTEXO', ['BACK', 'L_FT', 'L_SHK', 'L_THI', 'PELV', 'R_FT', 'R_SHK', 'R_THI'])]
+CF6        기본   3.01° → 최적   2.55°  {'tau_acc': 2}
+CF9        기본   8.94° → 최적   8.94°  {'tau_acc': 1, 'tau_mag': 2}
+MAHONY6    기본   2.85° → 최적   1.83°  {'kp': 0.25, 'ki': 0.05}
+MAHONY9    기본  10.42° → 최적   9.38°  {'kp': 0.5, 'ki': 0.05}
+MADGWICK6  기본   2.00° → 최적   1.71°  {'beta': 0.05}
+MADGWICK9  기본   8.26° → 최적   8.11°  {'beta': 0.2}
+EKF6       기본   3.93° → 최적   2.57°  {'sigma_g': 0.05, 'sigma_a': 0.1}
+EKF9       기본  12.99° → 최적   8.98°  {'sigma_g': 0.1, 'sigma_a': 0.1, 'sigma_m': 0.1}
+→ params/tuned_1130_S08.json  (run_compare.py --params params/tuned_1130_S08.json)
