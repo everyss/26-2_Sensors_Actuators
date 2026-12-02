@@ -2,6 +2,17 @@
 
 **주제**: IMU 신호에 고정지연 필터를 적용한 저지연 보행 이벤트 검출 (실시간 · 고정지연 · 사후 필터의 정확도–지연 비교)
 
+## 최종 결과 · 기말발표 (5분)
+
+| 경로 | 내용 |
+|---|---|
+| [`results/FINAL_TWO_VERSIONS.md`](results/FINAL_TWO_VERSIONS.md) | **두 버전 결론 비교** (A: 실제 자료 / B: 반합성 잡음) |
+| [`results/A_real/REPORT_A.md`](results/A_real/REPORT_A.md) | Version A: d\* (공통·자체 기준), 민감도(fc·기준·속도·피험자), 3명 통계 |
+| [`results/B_semisynth/REPORT_B.md`](results/B_semisynth/REPORT_B.md) | Version B: 잡음 수준별 d\*, 자체 기준, 민감도, 통계 |
+| `slides/final_presentation_A_real.pptx`, `slides/final_presentation_B_semisynth.pptx` | 기말발표 9장 (발표자 노트) |
+| [`docs/04_final_script_5min.md`](docs/04_final_script_5min.md) | 두 버전 대본 |
+| [`results/REVIEW_2026-12-02.md`](results/REVIEW_2026-12-02.md) | 전체 검토, 재실험 권장 |
+
 ## 최종 프로젝트 (1주 실행, 센서: Movella DOT)
 
 | 경로 | 내용 |
