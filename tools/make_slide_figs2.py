@@ -261,3 +261,21 @@ fig.legend(h, l, loc="lower center", ncol=3, fontsize=11.5, frameon=False, bbox_
 fig.tight_layout(rect=(0, 0.06, 1, 1))
 save(fig, "G8_results_both.png")
 print("merged figs done")
+
+
+# ----------------------------------------------------------------- G10 방법 ① 한 칸 (템플릿판 6장)
+fig, ax = plt.subplots(figsize=(9.2, 5.2))
+ax.axhspan(0, thrA, color="#2e8b57", alpha=.09); ax.axhline(thrA, color="#2e8b57", lw=1.2, ls="--")
+ax.text(102, thrA * 0.45, "녹화 후만큼\n정확한 영역", color="#2e8b57", fontsize=14, ha="right", weight="bold")
+for name, (rt, fl, col) in cvA.items():
+    ax.plot(fl[:, 0], fl[:, 1], "s-", color=col, lw=2.6, ms=8, label=f"{name}: 조금 기다리는 방식")
+    ax.plot(*rt, "o", color=col, ms=14, mfc="white", mew=3, label=f"{name}: 실시간")
+ax.annotate("칼만: 19 ms 늦으면\n녹화 후만큼 정확", xy=tuple(kf2), xytext=(0, 0.22), fontsize=15, color=C_KF, weight="bold",
+            arrowprops=dict(arrowstyle="->", color=C_KF, lw=2.2))
+ax.annotate("실시간 Butterworth:\n24 ms 늦는데도 부정확", xy=tuple(bwr), xytext=(45, 3.7), fontsize=14, color=C_BW, weight="bold",
+            arrowprops=dict(arrowstyle="->", color=C_BW, lw=2))
+ax.set(xlabel="늦어지는 시간 (ms)", ylabel="녹화 후 결과와의 모양 차이 (도/초)", xlim=(-3, 105), ylim=(0, None))
+ax.grid(alpha=.25)
+ax.legend(fontsize=11.5, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.15), ncol=3)
+save(fig, "G10_result_A_single.png")
+print("G10 done")
