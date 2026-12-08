@@ -13,7 +13,37 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 OUT = os.path.join(ROOT, "results", "slides_final"); os.makedirs(OUT, exist_ok=True)
 plt.rcParams.update({"font.size": 15, "axes.unicode_minus": False, "axes.spines.top": False, "axes.spines.right": False})
 C_BW, C_1E, C_KF, C_OFF, C_RAW, C_RED = "#1f5fad", "#d9572b", "#2e8b57", "#111111", "#b0b5bb", "#c00000"
-save = lambda fig, name: (fig.savefig(os.path.join(OUT, name), dpi=200, bbox_inches="tight"), plt.close(fig))
+NOTEXT = os.environ.get("NOTEXT")        # "all" = 글씨 전부 제거, "axis" = 축 숫자만 남김
+
+
+def _strip_text(fig, keep_ticks):
+    from matplotlib.text import Annotation
+    for ax in fig.axes:
+        ax.set_title(""); ax.set_xlabel(""); ax.set_ylabel("")
+        if not keep_ticks:
+            ax.tick_params(labelbottom=False, labelleft=False)
+        if ax.get_legend():
+            ax.get_legend().remove()
+        for t in list(ax.texts):
+            if isinstance(t, Annotation):
+                t.set_text("")          # 화살표는 남김
+            else:
+                t.remove()
+    for lg in list(fig.legends):
+        lg.remove()
+    for t in list(fig.texts):
+        t.remove()
+    fig.suptitle("")
+
+
+def save(fig, name):
+    if NOTEXT:
+        _strip_text(fig, keep_ticks=(NOTEXT == "axis"))
+        d = os.path.join(OUT, "notext" if NOTEXT == "all" else "notext_axisnum"); os.makedirs(d, exist_ok=True)
+        fig.savefig(os.path.join(d, name), dpi=200, bbox_inches="tight", transparent=False)
+    else:
+        fig.savefig(os.path.join(OUT, name), dpi=200, bbox_inches="tight")
+    plt.close(fig)
 
 # 공통 자료: S03 보통 속도 오른쪽 정강이 한 걸음
 d, meta, fs = logio.load(os.path.join(ROOT, "results/live/2026-12-02/prepared/S03_WALK_NORM_R.csv"))
