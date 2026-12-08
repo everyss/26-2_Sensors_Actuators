@@ -1,0 +1,4 @@
+truth_foot_s,offline_s,rt_butter_s,rt_kalman_s,fl_kalman_d2_s,rt_butter_late_vs_offline_ms,rt_kalman_late_vs_offline_ms,fl_kalman_d2_late_vs_offline_ms
+0.8159,0.8597,0.8827,0.8648,0.8765,23.0,5.1,16.8
+2.0,2.0414,2.0653,2.0484,2.0594,23.9,7.0,18.0
+3.1457,3.1972,3.2223,3.2062,3.2165,25.1,9.0,19.3

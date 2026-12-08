@@ -110,7 +110,7 @@ ax.plot([5, 6.4, 6.9], [8.3, 7.0, 5.8], color="#9aa1aa", lw=7, solid_capstyle="r
 ax.plot([5, 4.0, 3.6], [5.6, 3.6, 1.6], color="#9aa1aa", lw=9, solid_capstyle="round")  # 왼다리
 ax.plot([5, 6.0, 6.6], [5.6, 3.7, 1.7], color="#9aa1aa", lw=9, solid_capstyle="round")  # 오른다리
 ax.plot([3.6, 2.8], [1.6, 1.5], color="#9aa1aa", lw=8, solid_capstyle="round"); ax.plot([6.6, 7.4], [1.7, 1.6], color="#9aa1aa", lw=8, solid_capstyle="round")
-ax.add_patch(Rectangle((1.0, 0.7), 8, 0.5, fc="#cfd4da")); ax.text(5, 0.25, "트레드밀 (시속 2 · 3 · 4 km)", ha="center", fontsize=13)
+ax.add_patch(Rectangle((1.0, 0.7), 8, 0.5, fc="#cfd4da")); ax.text(5, 0.25, "트레드밀 (시속 2 · 4 km)", ha="center", fontsize=13)
 for (sx, sy) in [(5, 5.9), (5, 7.8), (4.5, 4.6), (5.5, 4.7)]:
     ax.add_patch(Rectangle((sx - 0.25, sy - 0.2), 0.5, 0.4, fc="#bfc4ca", ec="white"))
 for (sx, sy) in [(3.8, 2.6), (6.3, 2.7)]:
@@ -178,7 +178,8 @@ def curve_plot(curves, thr, ytxt, fname, star, notes):
     ax.set_ylim(0, None); ax.grid(alpha=.25); ax.legend(fontsize=11, frameon=False, loc="upper left", bbox_to_anchor=(1.01, 1.0))
     save(fig, fname)
 
-dfA = pd.read_csv(os.path.join(ROOT, "results/A_real/metrics.csv")); gA = dfA[dfA.fc == 10]
+dfA = pd.read_csv(os.path.join(ROOT, "results/A_real/metrics.csv"))
+gA = dfA[(dfA.fc == 10) & dfA.speed.isin(("SLOW", "FAST"))]   # 본 분석 12 신호 (2 · 4 km/h)
 cvA = {}
 for fam, ko, col in (("Butterworth", "Butterworth", C_BW), ("1euro", "1€", C_1E), ("Kalman", "칼만", C_KF)):
     rt = gA[(gA.family == fam) & (gA.timing == "causal")][["lat", "rmse_common"]].median().values
@@ -197,6 +198,7 @@ frs = []
 for f in glob.glob(os.path.join(src, "latency_ALL_inject_mid_s*/curves.csv")):
     dd = pd.read_csv(f); dd["seed"] = int(re.search(r"_s(\d)", f).group(1)); frs.append(dd)
 mid = pd.concat(frs)
+mid = mid[mid.signal.str.contains("WALK_SLOW|WALK_FAST")]   # 본 분석 12 신호
 rtm = mid[mid["mode"] != "offline"]
 best = rtm.loc[rtm.groupby(["signal", "seed", "family", "d"]).rmse_aligned.idxmin()]
 env = best.groupby(["family", "d"])[["D_ms", "rmse_aligned"]].median().reset_index()
@@ -227,11 +229,11 @@ axs[0].plot(tc, np.sin(2 * np.pi * 104 * tc), color="#c8ccd2", lw=0.8, label="�
 axs[0].plot(ts, np.sin(2 * np.pi * 104 * ts), "o-", color=C_RED, lw=2.2, ms=6, label="1초에 100번만 재면 → 느린 파도로 보임 (가짜)")
 axs[0].set(xlabel="", yticks=[], title="빠른 진동을 느리게 재면 '가짜 느린 신호'가 생긴다")
 axs[0].legend(fontsize=12, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=1)
-vals = [41]
-axs[1].bar([0, 1], [100, 59], color=["#c8ccd2", C_KF], width=0.6)
+vals = [40]   # 12 신호 감소율 중앙값 39.5 % (22–52 %), results/alias_12/alias.md
+axs[1].bar([0, 1], [100, 60], color=["#c8ccd2", C_KF], width=0.6)
 axs[1].set_xticks([0, 1]); axs[1].set_xticklabels(["그냥 줄여서 기록", "먼저 거르고\n줄여서 기록"])
-axs[1].set(ylabel="남는 오차 (그냥 줄인 경우 = 100)", ylim=(0, 115), title="우리 보행 자료 (14 신호)")
-axs[1].text(1, 63, "41 % 감소", ha="center", fontsize=16, weight="bold", color=C_KF)
+axs[1].set(ylabel="남는 오차 (그냥 줄인 경우 = 100)", ylim=(0, 115), title="우리 보행 자료 (12 기록)")
+axs[1].text(1, 64, "약 40 % 감소", ha="center", fontsize=16, weight="bold", color=C_KF)
 fig.tight_layout()
 save(fig, "G7_prefilter.png")
 print("done")
@@ -309,3 +311,58 @@ ax.grid(alpha=.25)
 ax.legend(fontsize=11.5, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.15), ncol=3)
 save(fig, "G10_result_A_single.png")
 print("G10 done")
+
+
+# ----------------------------------------------------------------- G9a / G9b 방법 설명 (결과 장마다 한 칸씩)
+fig, a = plt.subplots(figsize=(6.4, 4.3))
+m = (t > c - 0.12) & (t < c + 0.16)
+a.plot(t[m] - c, off[m], color=C_OFF, lw=3.2, label="기준 = 녹화 후 결과")
+a.plot(t[m] - c, bw_rt[m], color=C_BW, lw=2.4, label="실시간 Butterworth")
+a.plot(t[m] - c, kf_fl[m], "--", color=C_KF, lw=2.6, label="고정지연 칼만 (17 ms 기다림)")
+e0 = hs_of(off)
+for y_, col, yv in ((bw_rt, C_BW, -150), (kf_fl, C_KF, -170)):
+    e = hs_of(y_)
+    a.plot(e - c, np.interp(e, t, y_), "o", ms=10, color=col, mec="white", mew=2, zorder=5)
+    a.annotate("", xy=(e - c, yv), xytext=(e0 - c, yv), arrowprops=dict(arrowstyle="->", color=col, lw=2.2))
+    a.text(e - c + 0.005, yv, f"{1000 * (e - e0):.0f} ms 늦음", color=col, fontsize=13, weight="bold", va="center")
+a.plot(e0 - c, np.interp(e0, t, off), "o", ms=10, color=C_OFF, mec="white", mew=2, zorder=5)
+a.axvline(e0 - c, color="#999", lw=1, ls=":")
+a.set(ylim=(-185, 80), xlabel="시간 (초, 0 = 뒤꿈치 닿는 순간)", ylabel="정강이 회전 속도 (도/초)")
+a.grid(alpha=.25); a.legend(fontsize=11, frameon=False, loc="upper right")
+save(fig, "G9a_method1.png")
+
+fig, b = plt.subplots(figsize=(6.4, 4.3))
+b.plot(tt2, noisy2, color=C_RAW, lw=1.8, label="잡음 · 착지 충격을 일부러 넣은 신호")
+b.plot(tt2, off[mm2], color=C_OFF, lw=3.2, label="기준 = 잡음 넣기 전 정답")
+b.plot(tt2, kfn2s, "--", color=C_KF, lw=2.6, label="고정지연 칼만 결과")
+b.set(xlabel="시간 (초, 0 = 뒤꿈치 닿는 순간)", ylabel="정강이 회전 속도 (도/초)")
+b.grid(alpha=.25); b.legend(fontsize=11, frameon=False, loc="upper right")
+save(fig, "G9b_method2.png")
+
+# ----------------------------------------------------------------- G11 방법 ② 결과 한눈에 (필터 3 × 잡음 3)
+import study_B as SB
+dfB = SB.load(); dcB = SB.dstar(dfB, "common")
+NB = dfB.signal.nunique()
+fams = [("butter", "Butterworth", C_BW), ("oneeuro", "1€", C_1E), ("kalman", "칼만", C_KF)]
+levs = [("low", "약한 잡음"), ("mid", "중간 잡음"), ("high", "센 잡음")]
+fig, ax = plt.subplots(figsize=(9.2, 5.2))
+ax.set_xlim(0, 3.6); ax.set_ylim(0, 3.55); ax.axis("off")
+for j, (fk, fn, col) in enumerate(fams):
+    ax.text(0.6 + j + 0.5, 3.3, fn, ha="center", va="center", fontsize=19, weight="bold", color=col)
+for i, (lk, ln) in enumerate(levs):
+    y0 = 2.1 - i * 1.0
+    ax.text(0.5, y0 + 0.45, ln, ha="right", va="center", fontsize=16, weight="bold", color="#3d4756")
+    for j, (fk, fn, col) in enumerate(fams):
+        v = dcB[(dcB.level == lk) & (dcB.family == fk)].dstar.values; fin = np.isfinite(v); n = int(fin.sum())
+        ok = n >= len(v) / 2
+        best = ok and fk == "kalman"
+        ax.add_patch(FancyBboxPatch((0.66 + j, y0 + 0.06), 0.88, 0.78, boxstyle="round,pad=0.0,rounding_size=0.06",
+                                    fc="#e8f3ec" if ok else "#f1f2f4", ec=C_KF if best else ("#9fcfb2" if ok else "#d5d9de"), lw=3 if best else 1.5))
+        if ok:
+            ax.text(1.1 + j, y0 + 0.52, f"{np.median(v[fin]):.0f} ms", ha="center", va="center", fontsize=24, weight="bold", color="#1e6b41")
+            ax.text(1.1 + j, y0 + 0.2, f"{n}/{len(v)} 기록 도달", ha="center", va="center", fontsize=12, color="#3d4756")
+        else:
+            ax.text(1.1 + j, y0 + 0.52, "못 미침", ha="center", va="center", fontsize=19, weight="bold", color="#8a919b")
+            ax.text(1.1 + j, y0 + 0.2, f"{n}/{len(v)} 기록만 도달", ha="center", va="center", fontsize=12, color="#8a919b")
+save(fig, "G11_result_B_grid.png")
+print("G9a G9b G11 done", NB)

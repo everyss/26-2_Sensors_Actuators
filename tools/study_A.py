@@ -1,6 +1,7 @@
 """Version A — 실제 DOT 자료만으로 지연–정확도 연구 (잡음 주입 없음).
 
-14 신호 (S01·S02: SLOW·FAST, S03: SLOW·NORM·FAST × 좌우), 발 IMU 참값(영상 검증 정의).
+본 분석 12 신호 = 3명 × 2속도(SLOW 2 km/h · FAST 4 km/h) × 좌우. S03 NORM(3 km/h)은 영상 검증용이라 본 분석에서 뺀다
+(metrics.csv에는 남아 있음). 참값 = 발 IMU HS (영상 검증 정의).
 
   python study_A.py metrics   # 신호 × fc × 구성별 지표 → results/A_real/metrics.csv  (4코어 병렬, 수 분)
   python study_A.py report    # d* (공통 기준 / 계열별 자체 사후 기준), 민감도, 통계, 그림 → results/A_real/
@@ -34,6 +35,7 @@ FCS = [6.0, 8.0, 10.0, 12.0]
 FAM_OFF = {"Butterworth": "BW zero-phase", "1euro": "1€ fwd-bwd", "Kalman": "RTS"}
 FAM_KO = {"Butterworth": "Butterworth", "1euro": "1€", "Kalman": "칼만"}
 COL = {"Butterworth": "#1f5fad", "1euro": "#d9572b", "Kalman": "#2e8b57"}
+MAIN_SPEEDS = ("SLOW", "FAST")   # 3명 모두 걸은 속도 (2 · 4 km/h). NORM(3 km/h)은 S03 영상 검증 기록
 
 
 def signals():
@@ -139,6 +141,7 @@ def fmt_sum(s):
 # ----------------------------------------------------------------------------- 보고
 def cmd_report():
     df = pd.read_csv(os.path.join(OUT, "metrics.csv"))
+    df = df[df.speed.isin(MAIN_SPEEDS)]
     L = ["# Version A — 실제 DOT 자료 (잡음 주입 없음)", "",
          f"- 신호 {df.signal.nunique()}개 (피험자 {df.subject.nunique()}명), 120 Hz, 참값 = 같은 다리 발 IMU HS (스윙 뒤 0 교차, 영상 검증 +17 ± 4 ms)",
          "- 사후 수준: 파형 RMSE ≤ 0.30 × 원신호 RMSE (같은 기준 대비) 이고 HS 지터 ≤ 기준 지터 × 1.1 + 1 ms",
@@ -185,7 +188,7 @@ def cmd_report():
     # 3. 통계 (3명 묶음)
     g = df[df.fc == 10.0]
     L += ["", "## 3. 통계 — 3명 묶음", "",
-          "반복 단위 = 신호 14개(피험자·속도·다리). 피험자 수준 결과는 피험자별 평균 3개로 따로 보고 (n = 3이라 검정 없이 방향만).", ""]
+          f"반복 단위 = 신호 {df.signal.nunique()}개(피험자·속도·다리). 피험자 수준 결과는 피험자별 평균 3개로 따로 보고 (n = 3이라 검정 없이 방향만).", ""]
     # 3-1 같은 대기 시간(d=2, 17 ms)에서 계열 비교
     def val(name, col):
         return g[g.name == name].set_index("signal")[col].sort_index()
@@ -225,7 +228,7 @@ def cmd_report():
           f"2. 계열별 자체 사후 기준으로 바꾸면: {fmt_sum(so)}.",
           "3. 같은 대기 시간에서 칼만의 파형 오차가 가장 작다 (3-1). 실시간 Butterworth는 약 24 ms 늦으면서 사후 수준에 못 든다.",
           "4. Butterworth 계열의 고정지연 구현(선형위상 FIR)은 영위상 Butterworth와 주파수 응답이 달라 wtol 0.3에서는 못 들고, 0.4면 35 ms, 0.5면 27 ms.",
-          "5. 1€는 공통 기준으로는 못 들지만 자기 사후(전후방) 기준으로는 22 ms → '1€가 나쁘다'기보다 '영위상 Butterworth와 모양이 다르다'.",
+          f"5. 1€는 공통 기준으로는 못 들지만 자기 사후(전후방) 기준으로는 {fmt_sum(so.iloc[[1]])} → '1€가 나쁘다'기보다 '영위상 Butterworth와 모양이 다르다'.",
           "6. 칼만 d*는 fc(6–12 Hz) · 속도 · 피험자에 걸쳐 18–26 ms, wtol을 0.2로 엄격히 하면 50 ms."]
     with open(os.path.join(OUT, "REPORT_A.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(L) + "\n")
@@ -239,7 +242,7 @@ def figures(df, dts, sens):
     plt.rcParams["font.family"] = AN.plt.rcParams["font.family"]
     plt.rcParams["axes.unicode_minus"] = False
     g = df[df.fc == 10.0]
-    # 그림 A1: 지연–오차 곡선 (14 신호 중앙값)
+    # 그림 A1: 지연–오차 곡선 (신호 중앙값)
     fig, ax = plt.subplots(figsize=(7.5, 4.6))
     for fam in FAM_OFF:
         sub = g[(g.family == fam) & (g.timing == "fixed-lag")]
@@ -251,7 +254,7 @@ def figures(df, dts, sens):
     ax.axhline(0.3 * rawm, color="gray", ls="--", lw=1.2); ax.text(70, 0.3 * rawm + 0.08, "사후 수준 경계", color="gray", fontsize=10)
     ax.axvline(dts["common"].query("family == 'Kalman'").dstar.median(), color=COL["Kalman"], ls=":", lw=1.5)
     ax.set(xlabel="실효 지연 (ms, 사후 대비)", ylabel="파형 오차 (deg/s, 사후 대비)", xlim=(-2, 105))
-    ax.set_title("실제 보행 14 신호 (중앙값)"); ax.legend(fontsize=9, ncol=2); ax.grid(alpha=.3)
+    ax.set_title(f"실제 보행 {df[df.speed.isin(MAIN_SPEEDS)].signal.nunique()} 신호 (중앙값)"); ax.legend(fontsize=9, ncol=2); ax.grid(alpha=.3)
     fig.tight_layout(); fig.savefig(os.path.join(OUT, "figA1_tradeoff.png"), dpi=200); plt.close(fig)
     # 그림 A2: 신호별 d* (공통 / 자체)
     fig, axs = plt.subplots(1, 2, figsize=(9, 4.2), sharey=True)
